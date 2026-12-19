@@ -1,0 +1,14 @@
+node_modules/
+.env
+.env.*
+!.env.example
+*.log
+*.db
+*.sqlite
+data/
+logs/
+dist/
+build/
+.next/
+__pycache__/
+*.bak*

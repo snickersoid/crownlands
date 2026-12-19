@@ -1,0 +1,918 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Crownville: New Lands</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://unpkg.com/@tonconnect/ui@2/dist/tonconnect-ui.min.js"></script>
+<style>
+:root{--gold:#e9c46a;--gold2:#f7e2a0;--gold3:#b9852f;--ink:#080d1f;--card:rgba(13,19,40,.74);--line:rgba(233,196,106,.16);--line2:rgba(255,255,255,.09);--txt:#efeee7;--mut:#9aa0b6;--ok:#7fd9a4;--serif:"Playfair Display",Georgia,"Times New Roman",serif;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--ink);color:var(--txt);font:13.5px/1.42 var(--sans);overflow:hidden}
+button{font:inherit;cursor:pointer;color:inherit}
+#bg{position:fixed;inset:-8%;background:url(world.jpg) center/cover;filter:blur(14px) saturate(1.1) brightness(.6);animation:drift 50s ease-in-out infinite alternate;will-change:transform}
+#bg2{position:fixed;inset:0;background:radial-gradient(90% 45% at 50% 0%,rgba(233,196,106,.16),transparent 70%),linear-gradient(180deg,rgba(8,13,31,.3),rgba(8,13,31,.86) 48%,rgba(8,13,31,.97))}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
+@keyframes drift{0%{transform:scale(1.02) translate(-2.5%,-1%)}100%{transform:scale(1.13) translate(2.5%,1.5%)}}
+#app{position:relative;height:100%;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top,0px) + 10px) 0 calc(env(safe-area-inset-bottom,0px) + 26px)}
+.wrap{max-width:480px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:36px;padding:0 14px}
+.tl{display:flex;align-items:center;gap:8px;min-width:0}
+.who{width:34px;height:34px;border-radius:50%;flex:none;overflow:hidden;background:rgba(255,255,255,.08);border:1px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:13px}
+.who img{width:100%;height:100%;object-fit:cover;display:block}
+#tcbtn{min-height:36px}
+.lang{border:1px solid var(--line2);background:rgba(0,0,0,.25);color:var(--mut);border-radius:999px;padding:5px 10px;font-weight:600;font-size:12px}
+.hero{text-align:center;margin:2px 0 12px;position:relative}
+.logo{position:relative;width:132px;height:132px;margin:0 auto}
+.logo:before{content:"";position:absolute;inset:8%;border-radius:50%;background:radial-gradient(circle,rgba(233,196,106,.5),transparent 68%);filter:blur(16px);animation:glow 4.5s ease-in-out infinite}
+.logo img{position:relative;width:100%;height:100%;display:block;animation:float 6s ease-in-out infinite;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5))}
+@keyframes glow{0%,100%{opacity:.45;transform:scale(.92)}50%{opacity:.95;transform:scale(1.08)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.kick{display:inline-flex;align-items:center;gap:8px;font-size:10.5px;font-weight:700;color:var(--gold);letter-spacing:1.6px;text-transform:uppercase;margin-top:2px}
+.kick:before,.kick:after{content:"";width:22px;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+.kick:after{transform:scaleX(-1)}
+h1{margin:3px 0 0;font:800 25px/1.12 var(--serif);letter-spacing:.2px;background:linear-gradient(100deg,var(--gold3),var(--gold2) 30%,#fff6d6 50%,var(--gold2) 70%,var(--gold3));background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 7s linear infinite}
+@keyframes sheen{0%{background-position:120% 0}100%{background-position:-120% 0}}
+.sub{color:#c9c7bd;margin:6px 22px 0;font-size:13px}
+.cd{margin:6px auto 0;display:flex;justify-content:center;gap:7px}
+.cdl{font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mut);margin-top:13px}
+.cdb{width:58px;padding:8px 0 6px;border-radius:12px;background:linear-gradient(180deg,rgba(26,34,66,.95),rgba(10,15,34,.95));border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 8px 18px rgba(0,0,0,.35);position:relative;overflow:hidden}
+.cdb:after{content:"";position:absolute;left:0;right:0;top:44%;height:1px;background:rgba(0,0,0,.45)}
+.cdb b{display:block;font:800 24px/1 var(--serif);color:var(--gold2);font-variant-numeric:tabular-nums;text-shadow:0 0 14px rgba(233,196,106,.35)}
+.cdb b.fl{animation:flip .45s ease}
+@keyframes flip{0%{transform:translateY(-55%);opacity:0}100%{transform:none;opacity:1}}
+.cdb span{display:block;margin-top:5px;font-size:9.5px;letter-spacing:.8px;text-transform:uppercase;color:var(--mut)}
+.cds{align-self:center;color:var(--gold3);font:800 20px var(--serif);margin-top:-14px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+.meta{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:14px 14px 0}
+.meta div{background:var(--card);border:1px solid var(--line2);border-radius:12px;padding:8px 4px;text-align:center;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.meta b{display:block;font:800 16px/1.1 var(--serif);color:var(--txt)}
+.meta span{font-size:10.5px;color:var(--mut)}
+.dsc{display:flex;align-items:center;gap:10px;background:linear-gradient(90deg,rgba(63,174,108,.2),rgba(63,174,108,.07));border:1px solid rgba(63,174,108,.42);border-radius:12px;padding:9px 11px;margin:10px 14px 0}
+.dsc b{display:block;color:var(--ok);font-size:13.5px}.dsc small{color:#cfcdc2;font-size:12px;line-height:1.35;display:block}
+.nfi{display:flex;flex:none}.nfi img{width:36px;height:36px;border-radius:9px;border:1px solid var(--line);object-fit:cover;background:#000}.nfi img+img{margin-left:-9px}
+.sec{font:800 16px var(--serif);color:var(--gold2);margin:18px 14px 8px;display:flex;align-items:baseline;justify-content:space-between}
+.sec small{font:500 11.5px var(--sans);color:var(--mut)}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 14px 10px}
+.tab{border:1px solid var(--line2);background:rgba(0,0,0,.28);border-radius:11px;padding:7px 2px 6px;text-align:center;transition:.2s;position:relative}
+.tab i{display:block;font:800 12.5px var(--serif);font-style:normal;color:var(--c)}
+.tab em{display:block;font-style:normal;font-size:10.5px;color:var(--mut);margin-top:1px}
+.tab.on{border-color:var(--c);background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.02));box-shadow:0 0 0 1px var(--c) inset,0 6px 16px rgba(0,0,0,.35);transform:translateY(-1px)}
+.tab.own:after{content:"✓";position:absolute;top:-5px;right:-3px;width:15px;height:15px;border-radius:50%;background:var(--ok);color:#06210f;font-size:10px;font-weight:800;line-height:15px}
+.car{display:flex;align-items:flex-start;gap:10px;transition:height .25s ease;overflow-y:hidden;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 9% 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.car::-webkit-scrollbar{display:none}
+.pk{flex:0 0 100%;scroll-snap-align:center;position:relative;border-radius:18px;padding:1px;background:linear-gradient(160deg,var(--c),rgba(255,255,255,.06) 38%,rgba(255,255,255,.04) 62%,var(--c));transition:transform .25s,opacity .25s;opacity:.55;transform:scale(.955)}
+.pk.on{opacity:1;transform:none;box-shadow:0 14px 34px rgba(0,0,0,.45),0 0 26px -6px var(--c)}
+.pki{position:relative;border-radius:17px;background:linear-gradient(180deg,rgba(22,30,60,.97),rgba(10,15,33,.98));padding:14px 14px 13px;overflow:hidden;height:100%;display:flex;flex-direction:column}
+.pki:before{content:"";position:absolute;inset:0 0 auto 0;height:90px;background:radial-gradient(70% 100% at 50% 0%,var(--c),transparent 72%);opacity:.2;pointer-events:none}
+.pk.king .pki:after{content:"";position:absolute;top:-60%;left:-70%;width:50%;height:220%;background:linear-gradient(100deg,transparent,rgba(255,240,190,.16),transparent);transform:rotate(18deg);animation:sweep 4.2s ease-in-out infinite;pointer-events:none}
+@keyframes sweep{0%,55%{left:-70%}100%{left:140%}}
+.ph{display:flex;align-items:center;gap:12px;position:relative}
+.pshot{position:relative;margin:10px 0 2px;border-radius:12px;overflow:hidden;height:118px;cursor:zoom-in;border:1px solid rgba(255,255,255,.14);background:#0b1024;transition:height .25s ease}
+.pshot img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 46%;transition:transform .35s ease}
+.pshot em{position:absolute;right:8px;bottom:8px;font:600 11px/1 var(--sans,system-ui);font-style:normal;color:#fff;background:rgba(0,0,0,.55);border-radius:9px;padding:5px 8px;pointer-events:none}
+@media (hover:hover){.pshot:hover{height:190px}.pshot:hover img{transform:scale(1.04)}}
+#shot{position:fixed;inset:0;z-index:300;display:none;background:rgba(4,7,18,.94);-webkit-tap-highlight-color:transparent}
+#shot.on{display:block}
+#shot .sv{position:absolute;inset:0;overflow:auto;display:flex;align-items:center;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#shot img{display:block;height:min(78vh,52vw);max-width:none;margin:auto;border-radius:10px}
+@media (orientation:portrait){#shot img{height:60vh;margin:auto 14px}}
+#shot b{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 14px);text-align:center;font:700 20px var(--serif,Georgia,serif);color:#fff;text-shadow:0 2px 10px #000;pointer-events:none}
+#shot small{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);text-align:center;font:500 12px var(--sans,system-ui);color:rgba(255,255,255,.7);pointer-events:none}
+#shot .x{position:absolute;right:12px;top:calc(env(safe-area-inset-top,0px) + 8px);width:38px;height:38px;border-radius:50%;border:none;background:rgba(255,255,255,.14);color:#fff;font-size:22px;line-height:1;cursor:pointer}
+.q{position:relative;display:inline-grid;place-items:center;width:16px;height:16px;margin-left:6px;border-radius:50%;border:1px solid rgba(233,196,106,.45);color:var(--gold2);font:700 10px/1 var(--sans);font-style:normal;opacity:.7;cursor:pointer;vertical-align:middle;flex:none;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.q::after{content:'';position:absolute;inset:-9px}
+#hint{position:fixed;z-index:310;left:0;top:0;width:max-content;max-width:min(300px,calc(100vw - 24px));padding:13px 14px 11px;border-radius:15px;color:var(--txt);font:13px/1.46 var(--sans);background:linear-gradient(160deg,rgba(34,44,92,.78),rgba(11,16,38,.84));-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);border:1px solid rgba(233,196,106,.4);box-shadow:0 16px 44px rgba(0,0,0,.6),0 0 26px rgba(233,196,106,.14),inset 0 1px 0 rgba(255,255,255,.1);opacity:0;transform:translateY(8px) scale(.94);transform-origin:var(--ax,50%) 0;transition:opacity .18s ease,transform .26s cubic-bezier(.2,1.4,.4,1);pointer-events:none;overflow:visible}
+#hint.up{transform-origin:var(--ax,50%) 100%;transform:translateY(-8px) scale(.94)}
+#hint.on{opacity:1;transform:none;pointer-events:auto}
+#hint::before{content:'';position:absolute;left:calc(var(--ax,50%) - 6px);top:-6px;width:11px;height:11px;transform:rotate(45deg);background:rgba(34,44,92,.92);border-left:1px solid rgba(233,196,106,.4);border-top:1px solid rgba(233,196,106,.4)}
+#hint.up::before{top:auto;bottom:-6px;transform:rotate(225deg);background:rgba(13,18,42,.94)}
+#hint::after{content:'';position:absolute;left:14px;right:14px;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(247,226,160,.75),transparent);animation:hsh 2.6s ease-in-out infinite}
+@keyframes hsh{0%,100%{opacity:.25}50%{opacity:.9}}
+#hint p{margin:0}
+#hint button{display:block;margin:9px 0 0;padding:0;border:none;background:none;color:var(--gold2);font:700 12.5px var(--sans);cursor:pointer;letter-spacing:.2px}
+#hint button small{font-weight:500;opacity:.65;margin-left:4px}
+.q:hover,.q:active{opacity:1;background:rgba(233,196,106,.14)}
+.crest{width:50px;height:58px;flex:none;display:grid;place-items:center;clip-path:polygon(50% 0,100% 12%,100% 62%,50% 100%,0 62%,0 12%);background:linear-gradient(160deg,#fff 0%,var(--c) 22%,rgba(0,0,0,.55) 100%)}
+.crest i{width:44px;height:52px;display:grid;place-items:center;clip-path:polygon(50% 0,100% 12%,100% 62%,50% 100%,0 62%,0 12%);background:linear-gradient(180deg,#1b2449,#0b1024);font:800 19px var(--serif);font-style:normal;color:var(--c);padding-bottom:5px}
+.ph h2{margin:0;font:800 21px/1.1 var(--serif);color:var(--c)}
+.ph p{margin:2px 0 0;font-size:11.5px;color:var(--mut)}
+.badge{position:absolute;top:0;right:0;font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#1c1606;background:linear-gradient(180deg,var(--gold2),var(--gold));border-radius:999px;padding:3px 8px}
+ul{margin:12px 0 0;padding:0;list-style:none;flex:1}
+li{padding:3px 0 3px 20px;position:relative;font-size:12.8px;color:#dcdacf;line-height:1.35}
+.pk li:before{content:"";position:absolute;left:2px;top:7px;width:9px;height:5px;border-left:2px solid var(--c);border-bottom:2px solid var(--c);transform:rotate(-45deg)}
+.left{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mut);margin:12px 0 5px}
+.left b{color:var(--txt)}
+.left .hot{color:#ff9d6b;font-weight:700}
+.bar{height:5px;border-radius:5px;background:rgba(255,255,255,.09);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--c),#fff);opacity:.9}
+.pricebox{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:13px 0 9px;flex-wrap:wrap}
+.pricebox s{color:var(--mut);font-size:14px}
+.pricebox strong{font:800 27px/1 var(--serif);color:#fff}
+.pricebox strong small{font:700 13px var(--sans);color:var(--gold);margin-left:4px;letter-spacing:.5px}
+.pc{font-size:11px;font-weight:700;color:var(--ok);background:rgba(63,174,108,.16);border-radius:6px;padding:2px 6px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:rgba(0,0,0,.35);border:1px solid var(--line2);border-radius:11px;padding:3px;gap:3px;margin-bottom:8px}
+.seg button{border:0;background:none;border-radius:8px;padding:6px 4px;font-size:11px;font-weight:600;color:var(--mut);transition:.18s;letter-spacing:.4px}
+.seg button b{display:block;font-size:13.5px;color:inherit;letter-spacing:0}
+.seg button.on{background:rgba(233,196,106,.16);color:var(--gold2);box-shadow:inset 0 0 0 1px rgba(233,196,106,.45)}
+.seg button:disabled{opacity:.4}
+.buy{position:relative;display:block;width:100%;border:0;border-radius:12px;padding:13px 8px;font-weight:800;font-size:14.5px;color:#1c1606;background:linear-gradient(180deg,var(--gold2),var(--gold) 55%,#cf9c3c);box-shadow:0 8px 20px rgba(233,196,106,.24),inset 0 1px 0 rgba(255,255,255,.55);overflow:hidden;transition:transform .12s}
+.buy:active{transform:scale(.98)}
+.buy:after{content:"";position:absolute;top:0;left:-40%;width:30%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);animation:shine 3.4s ease-in-out infinite}
+@keyframes shine{0%,60%{left:-40%}100%{left:130%}}
+.buy:disabled{filter:grayscale(.6);opacity:.55}
+.tag{display:block;text-align:center;font-weight:700;font-size:13.5px;padding:12px;border-radius:12px;background:rgba(63,174,108,.14);border:1px solid rgba(63,174,108,.42);color:var(--ok)}
+.tag.out{background:rgba(255,255,255,.05);border-color:var(--line2);color:var(--mut)}
+.pend{font-size:11.5px;color:var(--gold);margin:0 0 7px;text-align:center}
+.dots{display:flex;justify-content:center;gap:6px;margin:0 0 4px}
+.dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.2);transition:.2s}.dots i.on{width:18px;border-radius:4px;background:var(--gold)}
+.box{background:var(--card);border:1px solid var(--line2);border-radius:14px;padding:12px;margin:10px 14px 0;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.box h3{margin:0 0 5px;font:800 15.5px var(--serif);color:var(--gold2)}
+.box p{margin:0 0 8px;color:#cfcdc2;font-size:12.5px}
+.nft{font-size:12.5px;color:#cfcdc2}.nft b{color:var(--gold)}
+.nrow{display:flex;align-items:center;gap:9px;padding:5px 0}.nrow img{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);object-fit:cover;background:#000;flex:none}.nrow span{flex:1}.nrow em{font-style:normal;font-size:11.5px;color:var(--mut)}.nrow em.y{color:var(--ok);font-weight:700}
+.link{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.32);border:1px dashed rgba(233,196,106,.35);border-radius:10px;padding:9px 10px;font-size:12px;margin-bottom:7px;cursor:pointer}
+.link span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#c9d4ff}
+.rlc{flex:none;color:var(--gold);font-size:12px;white-space:nowrap}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.b{border:0;border-radius:10px;padding:10px 6px;font-weight:700;font-size:13px;color:#1c1606;background:linear-gradient(180deg,var(--gold2),var(--gold))}
+.b.alt{background:rgba(255,255,255,.07);color:var(--txt);border:1px solid var(--line2)}
+.b.okd{background:#3fae6c;color:#fff}
+.rs{display:grid;gap:6px;margin-top:8px;cursor:pointer}
+.rs div{background:rgba(0,0,0,.27);border:1px solid var(--line2);border-radius:10px;padding:7px 4px;text-align:center}
+.rs b{display:block;font:800 16px var(--serif)}.rs span{font-size:10.5px;color:var(--mut)}
+.rsmore{display:block;text-align:center;color:var(--gold);font-size:12px;margin-top:7px;border:0;background:none;width:100%}
+.steps{counter-reset:s;margin:0;padding:0;list-style:none}
+.steps li{counter-increment:s;padding:4px 0 4px 28px;font-size:12.5px;color:#cfcdc2}
+.steps li:before{content:counter(s);position:absolute;left:0;top:4px;width:19px;height:19px;border-radius:50%;background:rgba(233,196,106,.16);color:var(--gold2);font-weight:700;font-size:11px;text-align:center;line-height:19px}
+.disc{color:var(--mut);font-size:11px;line-height:1.45;padding:12px 18px 0}
+.foot{color:var(--mut);font-size:11px;text-align:center;margin-top:10px}
+/* Купить землю (Олег 08.10): планета с владениями, вид сверху, без приближения; покупка пока заглушка */
+.landbtn{display:block;width:100%;margin:0 0 10px;border:1px solid rgba(233,196,106,.6);border-radius:12px;padding:12px;font-weight:800;font-size:15px;color:#1c1606;background:linear-gradient(180deg,#f1d27f,#d9a83f);box-shadow:0 4px 14px rgba(233,196,106,.25)}
+#lands{position:fixed;inset:0;z-index:15;display:none;background:radial-gradient(ellipse at 50% 40%,#16204a 0%,#070a18 70%);overflow:hidden;touch-action:none}
+#lands.on{display:block;animation:lin .3s ease both}
+@keyframes lin{from{opacity:0}to{opacity:1}}
+.lh{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 6px;z-index:2}
+.lh b{font-size:17px;color:var(--gold)}.lh small{display:block;color:var(--mut);font-size:11.5px;font-weight:500}
+.lx{border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--txt);width:36px;height:36px;border-radius:50%;font-size:18px;line-height:1}
+#gwrap{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);border-radius:50%;box-shadow:0 0 40px 8px rgba(120,190,255,.28),inset 0 0 0 1px rgba(160,210,255,.25)}
+#globe,#glab{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:50%}
+#glab{border-radius:0;pointer-events:none}
+.lleg{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;font-size:11.5px;color:#d9d6ca}
+.lleg span{display:flex;align-items:center;gap:5px}.lleg i{width:10px;height:10px;border-radius:50%;border:1px solid rgba(255,255,255,.6)}
+.lcard{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 44px);max-width:460px;margin:0 auto;background:linear-gradient(180deg,rgba(40,32,16,.97),rgba(22,17,8,.97));border:1px solid rgba(233,196,106,.55);border-radius:14px;padding:12px 14px;display:none;z-index:3}
+.lcard.on{display:block;animation:lup .22s cubic-bezier(.2,.9,.3,1.1) both}
+@keyframes lup{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.lcard h3{margin:0 26px 3px 0;font:700 17px/1.2 Georgia,'Times New Roman',serif;color:#ffd98a}
+.lcard p{margin:2px 0;color:#d8d3c2;font-size:12.5px}
+.lprice{display:flex;flex-wrap:wrap;gap:4px 12px;margin:8px 0;font-size:13px}.lprice b{color:var(--gold);font-size:15px}.lprice span{color:#d8d3c2}
+.lcard .x{position:absolute;right:8px;top:6px}
+/* Экран земель: оформление как на главном экране, объёмная планета, свечение выбранного владения (владелец 08.10) */
+#lands{background:
+  radial-gradient(1px 1px at 12% 18%,rgba(255,255,255,.75) 50%,transparent 51%),radial-gradient(1px 1px at 78% 9%,rgba(255,255,255,.6) 50%,transparent 51%),
+  radial-gradient(1.5px 1.5px at 88% 34%,rgba(255,236,190,.8) 50%,transparent 51%),radial-gradient(1px 1px at 6% 61%,rgba(255,255,255,.55) 50%,transparent 51%),
+  radial-gradient(1.5px 1.5px at 93% 72%,rgba(190,215,255,.75) 50%,transparent 51%),radial-gradient(1px 1px at 24% 86%,rgba(255,255,255,.5) 50%,transparent 51%),
+  radial-gradient(1px 1px at 62% 92%,rgba(255,255,255,.55) 50%,transparent 51%),radial-gradient(1px 1px at 40% 6%,rgba(255,255,255,.5) 50%,transparent 51%),
+  radial-gradient(ellipse at 50% 44%,#1b2759 0%,#0b1130 46%,#050816 78%)}
+#lands .lh b{font:800 20px/1.15 var(--serif);background:linear-gradient(100deg,var(--gold3),var(--gold2) 35%,#fff3cf 55%,var(--gold) 80%);-webkit-background-clip:text;background-clip:text;color:transparent}
+#lands .lh small{display:block;margin-top:2px;color:var(--mut)}
+#lands .lx{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--txt);font-size:20px;line-height:1;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:transform .15s,background .15s}
+#lands .lx:active{transform:scale(.92);background:rgba(233,196,106,.18)}
+#lands .lwin{background:linear-gradient(160deg,rgba(30,40,84,.72),rgba(12,17,40,.8));border:1px solid var(--line);border-radius:14px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 10px 26px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.07)}
+#gwrap{box-shadow:0 0 0 1px rgba(150,200,255,.22),0 0 34px 6px rgba(96,160,255,.34),0 0 110px 30px rgba(70,120,255,.16),0 24px 60px rgba(0,0,0,.55);animation:gbreath 6s ease-in-out infinite}
+@keyframes gbreath{0%,100%{box-shadow:0 0 0 1px rgba(150,200,255,.22),0 0 34px 6px rgba(96,160,255,.34),0 0 110px 30px rgba(70,120,255,.16),0 24px 60px rgba(0,0,0,.55)}50%{box-shadow:0 0 0 1px rgba(170,215,255,.3),0 0 44px 10px rgba(110,175,255,.44),0 0 130px 38px rgba(80,130,255,.22),0 24px 60px rgba(0,0,0,.55)}}
+#gsel{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:50%;pointer-events:none;filter:drop-shadow(0 0 4px rgba(255,226,140,1)) drop-shadow(0 0 12px rgba(255,196,80,.85)) drop-shadow(0 0 26px rgba(255,170,50,.45));animation:gpulse 1.6s ease-in-out infinite}
+@keyframes gpulse{0%,100%{opacity:.62}50%{opacity:1}}
+#gwrap .gfx{position:absolute;inset:0;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.2) 0%,rgba(255,255,255,.05) 22%,transparent 42%),radial-gradient(circle at 50% 50%,transparent 62%,rgba(120,180,255,.2) 88%,rgba(170,215,255,.5) 100%)}
+.lcard{background:linear-gradient(165deg,rgba(34,44,92,.9),rgba(11,16,38,.94));border:1px solid rgba(233,196,106,.5);border-radius:18px;padding:14px 16px 16px;-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);box-shadow:0 18px 46px rgba(0,0,0,.6),0 0 26px rgba(233,196,106,.14),inset 0 1px 0 rgba(255,255,255,.1);overflow:hidden}
+.lcard::before{content:'';position:absolute;left:16px;right:16px;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(247,226,160,.85),transparent)}
+.lcard.on::after{content:'';position:absolute;top:0;bottom:0;left:-60%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.1),transparent);animation:lshine .9s ease-out .15s both;pointer-events:none}
+@keyframes lshine{to{left:130%}}
+.lcard h3{font:800 19px/1.2 var(--serif);color:var(--gold2);text-shadow:0 0 18px rgba(233,196,106,.25)}
+.lcard p{color:#c9d0e6}
+.lprice{align-items:center;margin:10px 0 12px}
+.lprice b{font:800 20px/1 var(--serif);color:var(--gold2)}
+.lprice span{font-size:12px;color:#cdd5ee;background:rgba(255,255,255,.07);border:1px solid var(--line2);border-radius:20px;padding:4px 9px}
+.lcard .x{width:30px;height:30px;border-radius:50%;border:1px solid var(--line2);background:rgba(255,255,255,.06);color:var(--txt);font-size:17px;line-height:1}
+#lands .lleg span{background:rgba(255,255,255,.05);border:1px solid var(--line2);border-radius:20px;padding:3px 9px}
+.lwin{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 62px);max-width:460px;margin:0 auto;z-index:2;background:rgba(14,19,38,.82);border:1px solid rgba(233,196,106,.45);border-radius:12px;padding:8px 11px;font-size:12px;color:#d8d3c2;line-height:1.4}
+.lwin b{color:var(--gold)}.lwin .me{display:block;margin-top:4px;color:#86dba8;font-weight:700}
+#sheet{position:fixed;inset:0;background:rgba(4,6,14,.74);display:none;align-items:flex-end;justify-content:center;z-index:20;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#sheet.on{display:flex}
+.sh{width:100%;max-width:480px;background:linear-gradient(180deg,#151c3a,#0d1228);border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom,0px) + 18px);max-height:88vh;overflow-y:auto;animation:up .28s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sh h3{margin:0 0 8px;font:800 17px var(--serif);color:var(--gold2)}
+.sh p{margin:0 0 9px;color:#cfcdc2;font-size:13px}
+.prog{display:flex;align-items:center;margin:4px 0 14px}
+.prog i{width:24px;height:24px;border-radius:50%;flex:none;display:grid;place-items:center;font-style:normal;font-size:11.5px;font-weight:700;background:rgba(255,255,255,.08);color:var(--mut);border:1px solid var(--line2)}
+.prog u{flex:1;height:2px;background:rgba(255,255,255,.1);text-decoration:none}
+.prog i.d{background:var(--ok);color:#06210f;border-color:var(--ok)}.prog u.d{background:var(--ok)}
+.prog i.a{background:var(--gold);color:#1c1606;border-color:var(--gold);box-shadow:0 0 0 4px rgba(233,196,106,.18)}
+.row{display:flex;gap:8px;align-items:center;background:rgba(0,0,0,.3);border:1px solid var(--line2);border-radius:10px;padding:8px 10px;margin-bottom:6px}
+.row span{flex:1;word-break:break-all;font-size:12.5px}.row em{font-style:normal;color:var(--mut);font-size:10.5px;display:block}
+.cp{border:1px solid var(--line2);background:rgba(255,255,255,.07);color:var(--txt);border-radius:8px;padding:6px 9px;font-size:11.5px;flex:none}
+.rl{display:flex;justify-content:space-between;gap:8px;padding:8px 2px;border-bottom:1px solid var(--line2);font-size:13px}
+.rl small{color:var(--mut);display:block;font-size:11px}.rl b{color:var(--gold);white-space:nowrap}
+.spin{width:30px;height:30px;border:3px solid rgba(255,255,255,.14);border-top-color:var(--gold);border-radius:50%;animation:sp 1s linear infinite;margin:2px auto 12px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.win{text-align:center;padding:14px 0 4px}
+.win .crest{margin:0 auto 22px;transform:scale(1.5);animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+.x{float:right;border:0;background:none;color:var(--mut);font-size:22px;line-height:1;padding:0 2px}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);transform:translateX(-50%);background:#000e;border:1px solid var(--line);padding:9px 14px;border-radius:999px;font-size:12.5px;opacity:0;transition:.25s;pointer-events:none;z-index:50;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+.skel{height:120px;margin:60px 14px;border-radius:14px;background:linear-gradient(90deg,rgba(255,255,255,.04),rgba(255,255,255,.1),rgba(255,255,255,.04));background-size:200% 100%;animation:sk 1.4s linear infinite}
+@keyframes sk{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="bg"></div><div id="bg2"></div>
+<div id="app"><div class="wrap">
+  <div class="top"><div class="tl"><div class="who" id="who"></div><div id="tcbtn"></div></div><button class="lang" id="lang"></button></div>
+  <div id="main"><div class="skel"></div></div>
+</div></div>
+<div id="sheet"><div class="sh" id="sh"></div></div>
+<div id="lands"><div class="lh"><div><b id="lt"></b><small id="lhint"></small></div><button class="lx" id="lclose">×</button></div>
+  <div class="lwin" id="lwin"></div>
+  <div id="gwrap"><canvas id="globe"></canvas><canvas id="gsel"></canvas><i class="gfx"></i><canvas id="glab"></canvas></div>
+  <div class="lcard" id="lcard"></div><div class="lleg" id="lleg"></div></div>
+<canvas id="fx"></canvas>
+<div id="toast"></div>
+<script>
+const T = {
+ru:{tgch:'📢 Канал',tgchat:'💬 Чат',title:'Новые Земли',kick:'Пресейл открытого мира',sub:'Займите место до старта. Стартер-паки ограниченным тиражом.',cd:'До конца пресейла',d:'дней',h:'часов',m:'минут',s:'секунд',ended:'Пресейл завершён',
+sold:'паков продано',burnp:'сжигается',toburn:'CROWN к сжиганию',pick:'Выберите пак',swipe:'листайте',left:'Осталось',of:'из',last:'Последние!',lim:'тираж {n}',top:'Топ',
+buy:'Получить пак за {a} {c}',owned:'✓ Этот пак уже ваш',out:'Разобрано',soon:'Продажа скоро откроется',pend:'Есть неоплаченный счёт: нажмите «Купить», чтобы продолжить.',
+dsc:'Ваша скидка −{p}%',dscs:'В подключённом кошельке найден {w}. Цены уже со скидкой, платите с этого кошелька.',
+nftc:'Подключить кошелёк и проверить NFT',nftr:'Проверить ещё раз',nftw:'Проверяем NFT…',nft:'Скидка держателям NFT',nftp:'Достаточно одного NFT. Подключите кошелёк, где он лежит, и платите с него. Вместе до <b>−{m}%</b>.',nftn:'В подключённом кошельке NFT Genesis и Hydra не найдены.',nftt:'NFT из этого кошелька уже дал скидку другому аккаунту.',nfte:'Не удалось проверить NFT, попробуйте позже.',hyd:'🐉 <b>Hydra в открытом мире.</b> Каждая Hydra NFT усиливает героя, бонусы складываются, до 100 штук:<br>• <b>+10%</b> к атаке за каждую<br>• <b>+10%</b> к ноше работников за каждую<br>• +1% к золоту с монстров и к добыче за каждую<br>• свечение оружия и магии: каждые 10 NFT открывают новый ярус, всего 10',
+ref:'Позовите друзей',refp:'Все, кто придёт по вашей ссылке в бота или в приложение, закрепляются за вами.',refr:'Вам начисляется {p}% от покупок друзей, в CROWN.',inv:'пришло',bought:'купили',rew:'награда, CROWN',copy:'Скопировать ссылку',copied:'✓ Скопировано',share:'Поделиться',list:'Список приглашённых',nolist:'Пока никто не пришёл по вашей ссылке.',joined:'пришёл',nob:'пока не купил',
+how:'Как это работает',h1:'Выберите пак и валюту: GRAM или CROWN. Цена зафиксирована в GRAM, в CROWN пересчитывается по курсу.',h2:'Подтвердите платёж в кошельке. Пак сразу закрепляется за вашим аккаунтом Telegram.',h3:'При открытии Новых Земель пак выдаётся в игре. Разные паки складываются, не складываются только рабочие: остаётся набор из старшего пака.',h4:'Один пак каждого вида в одни руки.',
+disc:'Стартер-паки — игровой контент: предметы и возможности внутри игры Crownville. Это не инвестиция, не ценная бумага и не финансовый продукт. Мы не обещаем и не гарантируем доход, прибыль или рост стоимости. Состав паков и сроки запуска могут уточняться. Команда не несёт ответственности за изменение курса CROWN и за решения, принятые в расчёте на доход. Покупая пак, вы подтверждаете, что делаете это ради игры и что это разрешено законами вашей страны.',
+land:'🌍 Купить землю',lt:'Земли Новых Земель',lhint:'Крутите планету пальцем и нажмите на владение',lbuy:'Купить',lconf:'Подтвердить',lcancel:'Отмена',lq:'Купить владение «{n}»?',lpk_land:'Земля',lpk_castle:'Замок',lpayh:'{n}',lhold:'Счёт действует {m} мин., владение держится за вами.',lpgold:'💰 Голдой Crownville 1.0',lpgram:'💎 Оплатить {a} GRAM',lpcrown:'👑 Оплатить {a} CROWN',lpor:'Или оплатите с кошелька, как паки. С CROWN половина сжигается.',ldonec:'Владение ваше!',ldonecp:'Оно будет вашим в игре, когда откроются Новые Земли.',lcdonep:'В игре он встанет на вашей земле.',ltaken:'занято',lmine:'ваше',lmine2:'Это ваше владение. Оно будет вашим в игре, когда откроются Новые Земли.',ltaken2:'Владение уже куплено{n}.',lcan:'Покупка земли за голду Crownville 1.0 для вас открыта. Одно владение на игрока.',lkat:'Короли покупают землю с {d} по Москве.',lgoldw:'Проверяю голду в Crownville 1.0…',lgold:'В Crownville 1.0 у вас на руках {g} голды. Цена спишется оттуда. Голда в банке не считается.',lnoacc:'Аккаунт Crownville 1.0 не найден. Зайдите в Crownville 1.0 с этого же Telegram.',ldone:'Владение ваше! Голда списана в Crownville 1.0.',e_land_soon:'Покупка земли ещё не открыта. Первыми покупают Короли, время вверху.',e_land_wait:'Сейчас землю покупают только Короли. Для остальных продажа откроется позже.',e_land_closed:'Продажа земли сейчас закрыта.',e_land_off:'Продажа земли временно недоступна, попробуйте позже.',e_land_bad:'Это владение не продаётся.',e_land_have:'У вас уже есть владение.',e_land_busy:'У вас уже идёт покупка другого владения, подождите минуту.',e_land_taken:'Это владение уже купили.',e_insufficient_gold:'Не хватает голды на руках в Crownville 1.0: у вас {b}. Снимите голду из банка и попробуйте снова.',e_player_not_found:'Аккаунт Crownville 1.0 не найден. Зайдите в Crownville 1.0 с этого же Telegram.',e_network:'Crownville 1.0 не ответил. Если голда списалась, покупка пройдёт сама в течение пары минут.',e_land_queue:'Сейчас выбирает другой Король. Ваше место в очереди и время — вверху.',lqnow:'Ваша очередь! Выберите владение до {t} по Москве. Одно владение на игрока.',lqwait:'Короли выбирают по очереди покупки пака. Вы {p}-й из {n}. Ваша очередь — не позже {d}.',lqcur:'Сейчас выбирает {p}-й Король из {n} ({c}), до {t}.',lqpre:'С {d} по Москве Короли выбирают землю по очереди покупки пака, по {m} мин на каждого.',lqme:'Вы {p}-й из {n}.',lqmiss:'Ваш ход прошёл, но купить можно в любой момент из того, что осталось.',lcastle:'🏰 Построить замок',lcastleq:'Построить замок на своей земле?',lcastlep:'Эксклюзив Королей: замок на вашем владении за {g} голды Crownville 1.0. Один замок на владение, в игре он встанет на вашей земле.',lcastlehave:'🏰 Замок ваш. Он встанет на вашей земле в игре.',lcastlewait:'🏰 Замок оплачивается, это займёт пару минут.',lcastledone:'Замок ваш! Голда списана в Crownville 1.0.',lren:'✏️ Переименовать',lrenq:'Новое имя владения',lrenp:'Право Королей: раз в 30 дней. От 2 до 24 знаков, без ссылок.',lrensave:'Сохранить',lrennext:'Переименовать снова можно с {d}.',lrendone:'Владение переименовано.',e_castle_no:'Замок могут построить только Короли на своём купленном владении.',e_castle_have:'Замок у вас уже есть.',e_rename_no:'Переименовать владение могут только Короли, купившие землю.',e_rename_wait:'Переименовать можно раз в 30 дней.',e_rename_len:'Имя должно быть от 2 до 24 знаков.',e_rename_bad:'В имени только буквы, цифры и простые знаки, без ссылок.',e_rename_taken:'Такое имя уже занято.',e_rename_bad_word:'Такое название нельзя: без брани и оскорблений.',e_rename_pending:'Прошлое название ещё на проверке.',lrenmod:'Название отправлено на проверку. Как только его одобрят, оно появится на карте, бот напишет вам.',lrenpend:'Название «{n}» на проверке.',lsoon:'Покупка земли за Gold ещё не открыта. Первыми её получат Короли и Основатели.',
+lwin:'<b>Когда можно купить землю (по Москве).</b> <b>Короли</b> — с 27 октября 20:00, по очереди покупки пака. <b>Основатели</b> — с 30 октября 20:00. <b>Все</b> — с 31 октября 20:00, открытый бета-тест. Земля покупается за голду с основного счёта Crownville 1.0, GRAM или CROWN.',lwk:'У вас пак «Король»: вы выбираете первыми, в свою очередь.',lwf:'У вас пак «Основатель»: вы покупаете с 30 октября 20:00.',
+lyards:'дворов: {n}',lsea:'выход к морю',lt1:'у королевского месторождения',lt2:'срединные земли',lt3:'окраина',lroyal:'Королевское месторождение в центре материка: всё сырьё края. Не продаётся, добывать может каждый.',lkagun:'Кагун — земли Сормага. Земля здесь не продаётся: сюда ходят за редкими ресурсами и заданиями.',
+r_bor:'Лабия',r_niva:'Солярия',r_kryazh:'Понтолас',r_kagun:'Кагун',s_bor:'дерево',s_niva:'еда',s_kryazh:'железо',s_kagun:'земли Сормага',bn:' млрд',mn:' млн',
+intg:'Откройте пресейл в Telegram, в боте @{b}',pay:'Пак «{n}»',st1:'Счёт',st2:'Кошелёк',st3:'Готово',sign:'Подтвердите платёж в кошельке. Если окно кошелька не открылось, откройте его вручную.',wait:'Платёж отправлен, ждём подтверждения сети. Обычно меньше минуты.',manual:'Оплатить переводом вручную',mant:'Отправьте ровно {a} {c} на адрес ниже и обязательно укажите комментарий. Без комментария платёж не засчитается автоматически. При ручном переводе скидка NFT не действует.',addr:'Адрес',cmt:'Комментарий',sum:'Сумма',cpd:'Копировать',done:'Пак «{n}» ваш!',donep:'Он закреплён за вашим аккаунтом. Спасибо, что с нами с самого начала.',ok:'Отлично',inv2:'Позвать друзей',close:'Закрыть',hold:'Пак держится за вами {m} мин.',e_sold_out:'Этот пак уже разобран',e_owned:'Этот пак у вас уже есть',e_closed:'Продажа закрыта',e_no_rate:'Курс CROWN временно недоступен, можно оплатить в GRAM',e_no_crown:'В подключённом кошельке нет CROWN. Можно оплатить в GRAM.',e_low_crown:'В кошельке {b} CROWN, не хватает. Можно оплатить в GRAM.',e_auth:'Откройте приложение заново из бота',e_any:'Не получилось, попробуйте ещё раз',cancel:'Оплата не подтверждена в кошельке',expired:'Время счёта вышло. Если вы уже оплатили, платёж будет засчитан.',share_t:'Crownville: Новые Земли. Пресейл открытого мира, паки ограниченным тиражом'},
+en:{tgch:'📢 Channel',tgchat:'💬 Chat',title:'New Lands',kick:'Open world presale',sub:'Claim your place before launch. Limited starter packs.',cd:'Presale ends in',d:'days',h:'hours',m:'min',s:'sec',ended:'The presale is over',
+sold:'packs sold',burnp:'is burned',toburn:'CROWN to burn',pick:'Choose your pack',swipe:'swipe',left:'Left',of:'of',last:'Last ones!',lim:'supply {n}',top:'Top',
+buy:'Get the pack for {a} {c}',owned:'✓ This pack is yours',out:'Sold out',soon:'Sale opens soon',pend:'You have an unpaid invoice: tap “Buy” to continue.',
+dsc:'Your discount −{p}%',dscs:'{w} found in the connected wallet. Prices already include it, pay from this wallet.',
+nftc:'Connect wallet and check NFTs',nftr:'Check again',nftw:'Checking NFTs…',nft:'Discount for NFT holders',nftp:'One NFT is enough. Connect the wallet that holds it and pay from it. Up to <b>−{m}%</b> together.',nftn:'No Genesis or Hydra NFT found in the connected wallet.',nftt:'The NFT in this wallet has already given a discount to another account.',nfte:'Could not check NFTs, please try later.',hyd:'🐉 <b>Hydra in the open world.</b> Every Hydra NFT makes your hero stronger, bonuses stack, up to 100:<br>• <b>+10%</b> attack for each<br>• <b>+10%</b> worker carry load for each<br>• +1% gold from monsters and resource yield for each<br>• weapon and magic glow: every 10 NFTs unlock a new tier, 10 in total',
+ref:'Invite friends',refp:'Everyone who joins the bot or the app through your link is tied to you.',refr:'You get {p}% of your friends’ purchases, in CROWN.',inv:'joined',bought:'bought',rew:'reward, CROWN',copy:'Copy link',copied:'✓ Copied',share:'Share',list:'Invited players',nolist:'Nobody has joined through your link yet.',joined:'joined',nob:'no purchase yet',
+how:'How it works',h1:'Choose a pack and a currency: GRAM or CROWN. The price is fixed in GRAM, the CROWN price follows the rate.',h2:'Confirm the payment in your wallet. The pack is tied to your Telegram account right away.',h3:'When the New Lands open, the pack is delivered in the game. Different packs stack, only workers do not: you keep the set of the highest pack.',h4:'One pack of each kind per player.',
+disc:'Starter packs are game content: items and features inside the Crownville game. They are not an investment, a security or a financial product. We do not promise or guarantee any income, profit or increase in value. Pack contents and launch dates may be refined. The team is not responsible for changes in the CROWN rate or for decisions made in expectation of profit. By buying a pack you confirm that you do it for the game and that it is allowed by the laws of your country.',
+land:'🌍 Buy land',lt:'Lands of the New Lands',lhint:'Spin the planet with your finger and tap a domain',lbuy:'Buy',lconf:'Confirm',lcancel:'Cancel',lq:'Buy the domain “{n}”?',lpk_land:'Land',lpk_castle:'Castle',lpayh:'{n}',lhold:'The invoice is valid for {m} min, the domain is held for you.',lpgold:'💰 With Crownville 1.0 Gold',lpgram:'💎 Pay {a} GRAM',lpcrown:'👑 Pay {a} CROWN',lpor:'Or pay from your wallet, like packs. Half of CROWN is burned.',ldonec:'The domain is yours!',ldonecp:'It will be yours in the game when the New Lands open.',lcdonep:'In the game it will stand on your land.',ltaken:'taken',lmine:'yours',lmine2:'This domain is yours. It will be yours in the game when the New Lands open.',ltaken2:'This domain is already bought{n}.',lcan:'Land purchase for Crownville 1.0 Gold is open for you. One domain per player.',lkat:'Kings buy land from {d} Moscow time.',lgoldw:'Checking your Crownville 1.0 Gold…',lgold:'You have {g} Gold on hand in Crownville 1.0. The price is charged there. Gold in the bank does not count.',lnoacc:'No Crownville 1.0 account found. Log in to Crownville 1.0 with this Telegram.',ldone:'The domain is yours! Gold charged in Crownville 1.0.',e_land_soon:'Land purchase is not open yet. Kings buy first, see the time at the top.',e_land_wait:'Right now only Kings can buy land. It opens for others later.',e_land_closed:'Land sale is closed right now.',e_land_off:'Land sale is temporarily unavailable, try again later.',e_land_bad:'This domain is not for sale.',e_land_have:'You already own a domain.',e_land_busy:'You are already buying another domain, wait a minute.',e_land_taken:'This domain is already bought.',e_insufficient_gold:'Not enough Gold on hand in Crownville 1.0: you have {b}. Withdraw Gold from the bank and try again.',e_player_not_found:'No Crownville 1.0 account found. Log in to Crownville 1.0 with this Telegram.',e_network:'Crownville 1.0 did not answer. If the Gold was charged, the purchase completes by itself within a couple of minutes.',e_land_queue:'Another King is choosing now. Your place in the queue and time are at the top.',lqnow:'Your turn! Pick a domain before {t} Moscow time. One domain per player.',lqwait:'Kings pick in the order they bought the pack. You are #{p} of {n}. Your turn starts no later than {d}.',lqcur:'King #{p} of {n} is choosing now ({c}), until {t}.',lqpre:'From {d} Moscow time Kings pick land in the order they bought the pack, {m} min each.',lqme:'You are #{p} of {n}.',lqmiss:'Your turn has passed, but you can buy any time from what is left.',lcastle:'🏰 Build a castle',lcastleq:'Build a castle on your land?',lcastlep:'Kings exclusive: a castle on your domain for {g} Crownville 1.0 Gold. One castle per domain, in the game it stands on your land.',lcastlehave:'🏰 The castle is yours. It will stand on your land in the game.',lcastlewait:'🏰 The castle is being paid, this takes a couple of minutes.',lcastledone:'The castle is yours! Gold charged in Crownville 1.0.',lren:'✏️ Rename',lrenq:'New domain name',lrenp:'Kings right: once every 30 days. 2 to 24 characters, no links.',lrensave:'Save',lrennext:'You can rename again from {d}.',lrendone:'The domain is renamed.',e_castle_no:'Only Kings can build a castle, on the domain they bought.',e_castle_have:'You already have a castle.',e_rename_no:'Only Kings who bought land can rename it.',e_rename_wait:'You can rename once every 30 days.',e_rename_len:'The name must be 2 to 24 characters.',e_rename_bad:'Use only letters, digits and simple signs, no links.',e_rename_taken:'This name is already taken.',e_rename_bad_word:'This name is not allowed: no swearing or insults.',e_rename_pending:'Your previous name is still under review.',lrenmod:'The name is sent for review. Once approved it appears on the map, the bot will message you.',lrenpend:'The name “{n}” is under review.',lsoon:'Land sales for Gold are not open yet. Kings and Founders get them first.',
+lwin:'<b>When you can buy land (Moscow time).</b> <b>Kings</b>: from October 27, 20:00, in the order they bought the pack. <b>Founders</b>: from October 30, 20:00. <b>Everyone</b>: from October 31, 20:00, open beta test. Land is bought with Gold from your main Crownville 1.0 balance, GRAM or CROWN.',lwk:'You own the King pack: you pick first, in your turn.',lwf:'You own the Founder pack: you buy from October 30, 20:00.',
+lyards:'yards: {n}',lsea:'sea access',lt1:'next to the royal deposit',lt2:'middle lands',lt3:'outskirts',lroyal:'Royal deposit in the heart of the continent: all raw resources of the region. Not for sale, anyone can gather here.',lkagun:'Kagun, the lands of Sormag. No land for sale here: people come for rare resources and quests.',
+r_bor:'Labia',r_niva:'Solaria',r_kryazh:'Pontolas',r_kagun:'Kagun',s_bor:'wood',s_niva:'food',s_kryazh:'iron',s_kagun:'lands of Sormag',bn:'B',mn:'M',
+intg:'Open the presale in Telegram, in @{b}',pay:'“{n}” pack',st1:'Invoice',st2:'Wallet',st3:'Done',sign:'Confirm the payment in your wallet. If the wallet window did not open, open it manually.',wait:'Payment sent, waiting for network confirmation. Usually under a minute.',manual:'Pay by manual transfer',mant:'Send exactly {a} {c} to the address below and be sure to add the comment. Without the comment the payment will not be credited automatically. The NFT discount does not apply to manual transfers.',addr:'Address',cmt:'Comment',sum:'Amount',cpd:'Copy',done:'The “{n}” pack is yours!',donep:'It is tied to your account. Thank you for being with us from the very start.',ok:'Great',inv2:'Invite friends',close:'Close',hold:'The pack is held for you for {m} min.',e_sold_out:'This pack is sold out',e_owned:'You already own this pack',e_closed:'The sale is closed',e_no_rate:'CROWN rate is temporarily unavailable, you can pay in GRAM',e_no_crown:'The connected wallet has no CROWN. You can pay in GRAM.',e_low_crown:'The wallet holds {b} CROWN, not enough. You can pay in GRAM.',e_auth:'Reopen the app from the bot',e_any:'Something went wrong, please try again',cancel:'Payment was not confirmed in the wallet',expired:'The invoice has expired. If you have already paid, the payment will be credited.',share_t:'Crownville: New Lands. Open world presale, limited packs'}};
+const COL = { wanderer:'#a9bfd2', rider:'#74d6a0', founder:'#be9cf5', king:'#f2c75c' };
+const ROM = { wanderer:'I', rider:'II', founder:'III', king:'IV' };
+const tgw = window.Telegram && window.Telegram.WebApp;
+try { tgw.ready(); tgw.expand(); tgw.setHeaderColor && tgw.setHeaderColor('#080d1f'); tgw.setBackgroundColor && tgw.setBackgroundColor('#080d1f'); } catch (e) {}
+const initData = (tgw && tgw.initData) || '';
+const startParam = (tgw && tgw.initDataUnsafe && tgw.initDataUnsafe.start_param) || new URLSearchParams(location.search).get('tgWebAppStartParam') || '';
+// Олег 08.11: кнопка «Открыть» в списке чатов (главное мини-приложение бота) ведёт в игру; кнопки бота с ?from=bot, ссылки startapp и браузер остаются на пресейле
+if (initData && !startParam && !new URLSearchParams(location.search).has('from')) location.replace('https://test.crownville.online/lands-world/' + location.hash);
+// LANDS-REF-GAME 13.12 (Олег): реф-ссылка ?startapp=ref_… (задание Royal Tap и др.) тоже ведёт в игру, а не на пресейл; сначала записываем, кто пригласил
+if (initData && /^ref_/.test(startParam) && !new URLSearchParams(location.search).has('from')) {
+  document.documentElement.style.visibility = 'hidden';
+  let gone = false;
+  const go = () => { if (!gone) { gone = true; location.replace('https://test.crownville.online/lands-world/' + location.hash); } };
+  fetch('api/state', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ initData, startParam }) }).then(go, go);
+  setTimeout(go, 2000);
+}
+const ulang = (tgw && tgw.initDataUnsafe && tgw.initDataUnsafe.user && tgw.initDataUnsafe.user.language_code) || navigator.language || 'en';
+let lang = /^(ru|uk|be|kk)/i.test(ulang) ? 'ru' : 'en'; try { lang = localStorage.getItem('cl_lang') || lang; } catch (e) {}
+const t = (k, v) => String((T[lang] || T.en)[k] || T.en[k] || k).replace(/\{(\w+)\}/g, (_, x) => (v && v[x] != null ? v[x] : ''));
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const num = (n) => Number(n).toLocaleString(lang === 'ru' ? 'ru-RU' : 'en-US', { maximumFractionDigits: 2 });
+const hap = (k) => { try { k === 'ok' ? tgw.HapticFeedback.notificationOccurred('success') : tgw.HapticFeedback.impactOccurred(k || 'light'); } catch (e) {} };
+let S = null, D = null, toastT = 0, pollT = 0, active = -1; const CUR = {};
+// Подсказки у значков «?» (владелец 08.10): сначала короткое объяснение во всплывающем окошке, из него ссылка на вики.
+// page — страница вики, frag — заголовок раздела в русской вики (к нему браузер прокрутит сам).
+const WIKI = 'https://lands.crownville.online/';
+const HINTS = {
+  packs: { page: 'packs', frag: 'Четыре пака', ru: 'Четыре стартер-пака ограниченным тиражом. Купленный пак закрепляется за вашим аккаунтом Telegram и выдаётся в игре при открытии Новых Земель.', en: 'Four starter packs in limited supply. A purchased pack is tied to your Telegram account and is delivered in the game when New Lands opens.' },
+  burn: { page: 'packs', frag: 'Токен CROWN', ru: 'Половина CROWN с каждой покупки сжигается: эти монеты сжигаются и в оборот не возвращаются.', en: 'Half of the CROWN from every purchase is burned: these coins are burned and never return to circulation.' },
+  mount: { page: 'transport', frag: 'Ишак', ru: 'Транспорт это питомец героя. Верхом герой движется быстрее и несёт больше груза. Чем старше пак, тем выше уровень лошади.', en: 'A mount is the hero\'s pet. Riding, the hero moves faster and carries more. The higher the pack, the higher the horse tier.' },
+  boat: { page: 'transport', frag: 'Смена материка', ru: 'Материк выбирают при отплытии с Острова Нубов. Лодка даёт право один раз переехать на другой материк.', en: 'You choose a continent when you sail from Newbie Island. The boat lets you move to another continent once.' },
+  workers: { page: 'people', frag: 'Три типа работников', ru: 'Работники добывают и носят сырьё за вас. Средний на 5% быстрее обычного, топовый на 10%. Рабочие из разных паков не складываются.', en: 'Workers gather and carry raw materials for you. A medium worker is 5% faster than a basic one, a top worker 10%. Workers from different packs do not stack.' },
+  land: { page: 'world', frag: 'Владения', ru: 'Земля продаётся целыми владениями, всего их 26. Старшие паки дают право выбрать владение раньше остальных.', en: 'Land is sold as whole domains, 26 in total. Higher packs let you choose a domain before everyone else.' },
+  skin: { page: 'hero', frag: 'Облики', ru: 'Облик это внешний вид героя, он надевается на выбранное тело.', en: 'A skin is the hero\'s look, worn over the body you choose.' },
+  nft: { page: 'packs', frag: 'Скидка держателям NFT', ru: 'Достаточно одного NFT Genesis или Hydra в кошельке. Подключите этот кошелёк и платите с него: скидка применится сама. Один NFT даёт скидку одному аккаунту. В открытом мире каждая Hydra ещё и усиливает героя: +10% к атаке и +10% к ноше работников.', en: 'One NFT Genesis or Hydra in your wallet is enough. Connect that wallet and pay from it: the discount applies automatically. One NFT gives a discount to one account. In the open world every Hydra also makes your hero stronger: +10% attack and +10% worker carry load.' },
+  ref: { page: 'packs', frag: 'Реферальная программа', ru: 'У каждого своя ссылка. Все, кто придёт по ней, закрепляются за вами, и вам начисляется процент от их покупок в CROWN.', en: 'Everyone has a personal link. Everyone who comes through it is tied to you, and you receive a share of their purchases in CROWN.' },
+  how: { page: 'start', frag: '', ru: 'После открытия Новых Земель новички начинают на Острове Нубов: пять заданий, затем отплытие на материк.', en: 'When New Lands opens, newcomers start on Newbie Island: five tasks, then you sail to a continent.' },
+};
+function q(key) { return HINTS[key] ? `<a class="q" data-hint="${key}" aria-label="?">?</a>` : ''; }
+function qFor(line) {
+  if (/лодка|boat|материк|continent/i.test(line)) return q('boat');
+  if (/транспорт|ишак|лошад|mount|donkey|horse/i.test(line)) return q('mount');
+  if (/рабоч|worker/i.test(line)) return q('workers');
+  if (/земл|владени|land|domain/i.test(line)) return q('land');
+  if (/скин|skin/i.test(line)) return q('skin');
+  return '';
+}
+// Адрес вики на языке игрока: если вики на его языке ещё нет, открываем русскую и честно пишем об этом.
+function wikiUrl(h) {
+  const has = (S && S.wikiLangs) || ['ru'];
+  const wl = has.includes(lang) ? lang : 'ru';
+  return { url: WIKI + (wl === 'ru' ? '' : wl + '/') + h.page + '.html' + (wl === 'ru' && h.frag ? '#:~:text=' + encodeURIComponent(h.frag) : ''), same: wl === lang };
+}
+function closeHint() { const el = $('#hint'); if (el) el.classList.remove('on'); }
+function openHint(icon) {
+  const h = HINTS[icon.getAttribute('data-hint')]; if (!h) return;
+  const el = $('#hint'), w = wikiUrl(h);
+  el.innerHTML = `<p>${esc(h[lang] || h.en)}</p><button type="button" data-wiki="${esc(w.url)}">${lang === 'ru' ? 'Подробнее в вики' : 'More in the wiki'} →${w.same ? '' : '<small>(RU)</small>'}</button>`;
+  el.classList.remove('on', 'up');
+  const r = icon.getBoundingClientRect(), W = innerWidth, H = innerHeight, bw = el.offsetWidth, bh = el.offsetHeight;
+  const left = Math.max(12, Math.min(W - bw - 12, r.left + r.width / 2 - bw / 2));
+  const up = r.bottom + bh + 16 > H && r.top - bh - 12 > 0;
+  el.style.left = left + 'px'; el.style.top = (up ? r.top - bh - 11 : r.bottom + 11) + 'px';
+  el.style.setProperty('--ax', Math.max(14, Math.min(bw - 14, r.left + r.width / 2 - left)) + 'px');
+  if (up) el.classList.add('up');
+  requestAnimationFrame(() => el.classList.add('on'));
+  hap('light');
+}
+function toast(m) { const e = $('#toast'); e.textContent = m; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 3400); }
+async function api(p, body) {
+  const r = await fetch('api/' + p, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ initData, startParam }, body || {})) });
+  return r.json();
+}
+async function copy(s, btn) {
+  try { await navigator.clipboard.writeText(s); } catch (e) { const a = document.createElement('textarea'); a.value = s; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (e2) {} a.remove(); }
+  toast(t('copied')); hap('ok');
+  if (btn) { const was = btn.textContent; btn.textContent = t('copied'); btn.classList.add('okd'); setTimeout(() => { btn.textContent = was; btn.classList.remove('okd'); }, 2000); }
+}
+
+// ── кошелёк и скидка NFT ──
+let tc = null;
+try {
+  tc = new TON_CONNECT_UI.TonConnectUI({ manifestUrl: new URL('tonconnect-manifest.json', location.href).href, buttonRootId: 'tcbtn' });
+  tc.uiOptions = { language: lang === 'ru' ? 'ru' : 'en', twaReturnUrl: 'https://t.me/NewCrownLandsBot' };
+  tc.onStatusChange(() => checkNft());
+} catch (e) { console.warn('tonconnect', e); }
+async function checkNft() {
+  if (!tc || !tc.account || !initData) { D = null; return render(); }
+  try { D = await api('nft', { wallet: tc.account.address }); } catch (e) { D = { ok: false }; }
+  render();
+}
+// кнопки блока скидки: привязать кошелёк заранее или повторить проверку NFT (предложение Олега 12.10.2026)
+document.addEventListener('click', (ev) => {
+  const el = ev.target && ev.target.closest ? ev.target.closest('#nftconn, #nftretry') : null;
+  if (!el || !tc) return;
+  ev.preventDefault();
+  if (el.id === 'nftconn') { try { tc.openModal(); } catch (e) {} return; }   // после подключения сработает onStatusChange → checkNft
+  el.disabled = true; el.textContent = t('nftw');
+  checkNft();
+});
+function waitWallet() {
+  return new Promise((res) => {
+    if (tc.account) return res(tc.account);
+    let off = null, offM = null, done = false;
+    const fin = (v) => { if (done) return; done = true; try { off && off(); offM && offM(); } catch (e) {} res(v); };
+    off = tc.onStatusChange((w) => { if (w && w.account) fin(w.account); });
+    offM = tc.onModalStateChange((s) => { if (s.status === 'closed') setTimeout(() => fin(tc.account || null), 400); });
+    tc.openModal();
+  });
+}
+
+// ── цены и витрина ──
+const pctNow = () => (D && D.ok && D.pct ? D.pct : 0);
+function priceOf(p) { const g = Math.round(p.gram * (100 - pctNow())) / 100; return { g, c: S.rate ? Math.ceil(g * S.rate) : 0 }; }
+const crest = (id) => `<div class="crest" style="--c:${COL[id]}"><i>${ROM[id] || ''}</i></div>`;
+
+function render() {
+  if (!S) return;
+  const car0 = $('#car'), keep = car0 ? car0.scrollLeft : null;
+  $('#lang').textContent = lang === 'ru' ? 'EN' : 'RU';
+  document.documentElement.lang = lang;
+  const pct = pctNow(), n = S.nft || { genesisPct: 10, hydraPct: 5, maxPct: 15 };
+  if (active < 0) { active = S.packs.findIndex((p) => !p.owned && p.left > 0); if (active < 0) active = 0; }
+  const tabs = S.packs.map((p, i) => `<button class="tab ${i === active ? 'on' : ''} ${p.owned ? 'own' : ''}" data-tab="${i}" style="--c:${COL[p.id]}"><i>${esc(p.name[lang] || p.name.en)}</i><em>${num(priceOf(p).g)} GRAM</em></button>`).join('');
+  const packs = S.packs.map((p, i) => {
+    const pr = priceOf(p), cur = CUR[p.id] === 'CROWN' && pr.c ? 'CROWN' : 'GRAM';
+    const done = Math.min(100, Math.round((p.supply - p.left) / p.supply * 100)), few = p.left > 0 && p.left <= Math.max(3, p.supply * 0.1);
+    const rw = p.rw[lang] || p.rw.en;
+    let act;
+    if (p.owned) act = `<span class="tag">${t('owned')}</span>`;
+    else if (p.left <= 0 && !p.pending) act = `<span class="tag out">${t('out')}</span>`;
+    else if (!S.open) act = `<span class="tag out">${t(S.end && Date.now() > S.end ? 'ended' : 'soon')}</span>`;
+    else act = `${p.pending ? `<p class="pend">${t('pend')}</p>` : ''}
+      <div class="seg"><button class="${cur === 'GRAM' ? 'on' : ''}" data-cur="GRAM" data-p="${p.id}">GRAM<b>${num(pr.g)}</b></button><button class="${cur === 'CROWN' ? 'on' : ''}" data-cur="CROWN" data-p="${p.id}" ${pr.c ? '' : 'disabled'}>CROWN<b>${pr.c ? num(pr.c) : '…'}</b></button></div>
+      <button class="buy" data-buy="${p.id}" data-c="${cur}">${t('buy', { a: num(cur === 'CROWN' ? pr.c : pr.g), c: cur })}</button>`;
+    return `<div class="pk ${p.id} ${i === active ? 'on' : ''}" style="--c:${COL[p.id]}" data-i="${i}"><div class="pki">
+      <div class="ph">${crest(p.id)}<div><h2>${esc(p.name[lang] || p.name.en)}</h2><p>${t('lim', { n: num(p.supply) })}</p></div>${p.id === 'king' ? `<span class="badge">${t('top')}</span>` : ''}</div>
+      <div class="pshot" data-shot="${p.id}"><img src="packs/${p.id}-s.jpg" alt="" loading="lazy" onload="fit()" onerror="this.parentNode.style.display='none';fit()"><em>${lang === 'ru' ? 'увеличить' : 'zoom'}</em></div>
+      <ul>${rw.map((x) => { const k = qFor(x), w = esc(x), i = w.lastIndexOf(' '); return `<li>${k && i > 0 ? w.slice(0, i + 1) + '<span style="white-space:nowrap">' + w.slice(i + 1) + k + '</span>' : w + k}</li>`; }).join('')}</ul>
+      <div class="left"><span>${t('left')} <b>${num(p.left)}</b> ${t('of')} ${num(p.supply)}</span>${few ? `<span class="hot">${t('last')}</span>` : `<span>${done}%</span>`}</div><div class="bar"><i style="width:${Math.max(done, 2)}%"></i></div>
+      <div class="pricebox">${pct ? `<s>${num(p.gram)}</s>` : ''}<strong>${num(pr.g)}<small>GRAM</small></strong>${pct ? `<span class="pc">−${pct}%</span>` : ''}</div>
+      ${act}</div></div>`;
+  }).join('');
+  const has = D && D.ok && tc && tc.account ? D : null;
+  const mark = (y) => (has ? `<em class="${y ? 'y' : ''}">${y ? '✓' : '—'}</em>` : '');
+  let nfts = '';
+  if (D && tc && tc.account && !pct) nfts = !D.ok ? t('nfte') : D.taken ? t('nftt') : t('nftn');
+  const nftBox = `<div class="box nft"><h3>${t('nft')}${q('nft')}</h3>${t('nftp', { m: n.maxPct })}
+    <div class="nrow" style="margin-top:6px"><img src="nft-genesis.png" alt=""><span>NFT Genesis <b>−${n.genesisPct}%</b></span>${mark(has && has.genesis)}</div>
+    <div class="nrow"><img src="nft-hydra.png" alt=""><span>Hydra NFT <b>−${n.hydraPct}%</b></span>${mark(has && has.hydra)}</div><div style="margin:4px 0 2px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-size:12.5px;line-height:1.5">${t('hyd')}</div>${nfts ? `<div style="margin-top:4px">${nfts}</div>` : ''}${(tc && !tc.account) ? `<div class="btns" style="margin-top:10px"><button class="b" id="nftconn">${t('nftc')}</button></div>` : (tc && tc.account && D && !D.ok) ? `<div class="btns" style="margin-top:10px"><button class="b alt" id="nftretry">${t('nftr')}</button></div>` : ''}</div>`;
+  const dscTop = pct ? `<div class="dsc"><div class="nfi">${D.genesis ? '<img src="nft-genesis.png" alt="">' : ''}${D.hydra ? '<img src="nft-hydra.png" alt="">' : ''}</div><div><b>${t('dsc', { p: pct })}</b><small>${t('dscs', { w: [D.genesis ? 'NFT Genesis (−' + n.genesisPct + '%)' : '', D.hydra ? 'Hydra NFT (−' + n.hydraPct + '%)' : ''].filter(Boolean).join(' + ') })}</small></div></div>` : '';
+  const me = S.me;
+  const ref = me ? `<div class="box" id="refbox"><h3>${t('ref')}${q('ref')}</h3><p>${t('refp')}${me.ref.pct ? ' ' + t('refr', { p: me.ref.pct }) : ''}</p>
+    <div class="link" id="rl"><span>${esc(me.link.replace('https://', ''))}</span><b class="rlc" title="${t('inv')}">👥 ${num(me.ref.invited)}</b></div>
+    <div class="btns"><button class="b" id="rcopy">${t('copy')}</button><button class="b alt" id="rshare">${t('share')}</button></div>
+    <div class="rs" id="rs" style="grid-template-columns:repeat(${me.ref.pct ? 3 : 2},1fr)"><div><b>${num(me.ref.invited)}</b><span>${t('inv')}</span></div><div><b>${num(me.ref.buyers)}</b><span>${t('bought')}</span></div>${me.ref.pct ? `<div><b>${num(me.ref.reward)}</b><span>${t('rew')}</span></div>` : ''}</div>
+    <button class="rsmore" id="rlist">${t('list')} ›</button></div>`
+    : `<div class="box"><p style="margin:0">${t('intg', { b: S.bot })}</p></div>`;
+  const cd = S.end ? (Date.now() < S.end
+    ? `<div class="cdl">${t('cd')}</div><div class="cd">${['d', 'h', 'm', 's'].map((k, i) => `${i ? '<span class="cds">:</span>' : ''}<div class="cdb"><b id="cd-${k}">--</b><span>${t(k)}</span></div>`).join('')}</div>`
+    : `<div class="cdl">${t('ended')}</div>`) : '';
+  $('#main').innerHTML = `<div class="hero"><div class="logo"><img src="logo.png" alt="Crownville: New Lands"></div><div class="kick">${t('kick')}</div><h1>Crownville: ${t('title')}</h1><p class="sub">${t('sub')}</p>${cd}</div>
+    <div class="meta"><div><b>${num(S.totals.sold)}</b><span>${t('sold')}</span></div><div><b>🔥 ${S.totals.burnPct}%</b><span>${t('burnp')}${q('burn')}</span></div><div><b>${num(S.totals.burn)}</b><span>${t('toburn')}</span></div></div>
+    ${dscTop}
+    <div class="sec"><span>${t('pick')}${q('packs')}</span><small>‹ ${t('swipe')} ›</small></div>
+    <div class="tabs" id="tabs">${tabs}</div>
+    <div class="car" id="car">${packs}</div>
+    <div class="dots" id="dots">${S.packs.map((_, i) => `<i class="${i === active ? 'on' : ''}"></i>`).join('')}</div>
+    <div style="padding:8px 14px 0"><button class="landbtn" id="landbtn" style="margin:0">${t('land')}</button></div>
+    <div class="btns" style="padding:8px 14px 0"><button class="b alt" data-tg="https://t.me/hificrownville">${t('tgch')}</button><button class="b alt" data-tg="https://t.me/chathificrownville">${t('tgchat')}</button></div>
+    ${nftBox}${ref}
+    <div class="box"><h3>${t('how')}${q('how')}</h3><ol class="steps"><li>${t('h1')}</li><li>${t('h2')}</li><li>${t('h3')}</li><li>${t('h4')}</li></ol></div>
+    <div class="disc">${t('disc')}</div><div class="foot">Crownville · @${esc(S.bot)}</div>`;
+  const car = $('#car');
+  if (keep != null) car.scrollLeft = keep; else goTo(active, false);
+  car.addEventListener('scroll', onCar, { passive: true });
+  fit();
+  tick(true);
+}
+function fit() { const car = $('#car'); const el = car && car.children[active]; if (el) car.style.height = el.offsetHeight + 20 + 'px'; }
+function goTo(i, smooth) { const car = $('#car'); if (!car) return; const el = car.children[i]; if (!el) return; car.scrollTo({ left: el.offsetLeft - (car.clientWidth - el.clientWidth) / 2, behavior: smooth ? 'smooth' : 'auto' }); }
+let carT = 0;
+function onCar() {
+  cancelAnimationFrame(carT);
+  carT = requestAnimationFrame(() => {
+    const car = $('#car'); if (!car) return; const mid = car.scrollLeft + car.clientWidth / 2; let best = 0, bd = 1e9;
+    [...car.children].forEach((el, i) => { const d = Math.abs(el.offsetLeft + el.clientWidth / 2 - mid); if (d < bd) { bd = d; best = i; } });
+    if (best === active) return; active = best; hap('light');
+    [...car.children].forEach((el, i) => el.classList.toggle('on', i === active));
+    [...$('#tabs').children].forEach((el, i) => el.classList.toggle('on', i === active));
+    [...$('#dots').children].forEach((el, i) => el.classList.toggle('on', i === active));
+    fit();
+  });
+}
+const last = {};
+function tick(force) {
+  if (!S || !S.end) return;
+  let d = Math.floor((S.end - Date.now()) / 1000); if (d < 0) d = 0;
+  const v = { d: Math.floor(d / 86400), h: Math.floor(d % 86400 / 3600), m: Math.floor(d % 3600 / 60), s: d % 60 };
+  for (const k of ['d', 'h', 'm', 's']) {
+    const e = document.getElementById('cd-' + k); if (!e) continue;
+    const txt = String(v[k]).padStart(2, '0');
+    if (e.textContent !== txt) { e.textContent = txt; if (force !== true && last[k] !== txt) { e.classList.remove('fl'); void e.offsetWidth; e.classList.add('fl'); } }
+    last[k] = txt;
+  }
+}
+setInterval(tick, 1000);
+(function who() {
+  const u = tgw && tgw.initDataUnsafe && tgw.initDataUnsafe.user, e = $('#who');
+  if (!u) { e.style.display = 'none'; return; }
+  e.textContent = String(u.first_name || u.username || '?').trim().slice(0, 1).toUpperCase(); e.title = u.username ? '@' + u.username : (u.first_name || '');
+  if (u.photo_url) { const i = new Image(); i.onload = () => { e.textContent = ''; e.appendChild(i); }; i.src = u.photo_url; }
+})();
+async function load() { try { const s = await api('state'); if (s && s.ok) { S = s; render(); if (LG.on) lwinSet(); } } catch (e) {} }
+
+// ── окно оплаты ──
+function sheet(html) { $('#sh').innerHTML = html; $('#sheet').classList.add('on'); }
+function closeSheet() { $('#sheet').classList.remove('on'); clearInterval(pollT); load(); }
+$('#sheet').addEventListener('click', (e) => { if (e.target.id === 'sheet') closeSheet(); });
+// Картинка пака (владелец 08.10): в карточке маленькая, по нажатию открывается крупно; на телефоне её листают пальцем вбок.
+document.body.insertAdjacentHTML('beforeend', '<div id="hint" role="tooltip"></div>');
+addEventListener('scroll', closeHint, true); addEventListener('resize', closeHint);
+document.body.insertAdjacentHTML('beforeend', '<div id="shot"><div class="sv"><img alt=""></div><b></b><small></small><button class="x" aria-label="close">×</button></div>');
+document.addEventListener('click', (e) => {
+  const wk = e.target.closest ? e.target.closest('[data-wiki]') : null;
+  if (wk) { e.preventDefault(); e.stopPropagation(); const u = wk.getAttribute('data-wiki'); closeHint(); try { tgw.openLink(u); } catch (x) { window.open(u, '_blank'); } hap('light'); return; }
+  const hi = e.target.closest ? e.target.closest('[data-hint]') : null;
+  if (hi) { e.preventDefault(); e.stopPropagation(); if ($('#hint').classList.contains('on') && $('#hint').dataset.k === hi.getAttribute('data-hint')) closeHint(); else { $('#hint').dataset.k = hi.getAttribute('data-hint'); openHint(hi); } return; }
+  if (!(e.target.closest && e.target.closest('#hint'))) closeHint();
+  const sh = $('#shot');
+  if (sh.classList.contains('on')) { sh.classList.remove('on'); return; }
+  const el = e.target.closest ? e.target.closest('[data-shot]') : null;
+  if (!el) return;
+  const id = el.getAttribute('data-shot'), img = sh.querySelector('img'), sv = sh.querySelector('.sv');
+  img.onload = () => { sv.scrollLeft = (img.offsetWidth - sv.clientWidth) / 2; };
+  img.src = 'packs/' + id + '.jpg';
+  sh.querySelector('b').textContent = packName(id);
+  sh.querySelector('small').textContent = lang === 'ru' ? 'Листайте вбок, чтобы рассмотреть · нажмите, чтобы закрыть' : 'Swipe sideways to look around · tap to close';
+  sh.classList.add('on'); hap('light');
+});
+function err(r) { const k = 'e_' + (r && r.error); toast(T.en[k] ? t(k, { b: r.balance != null ? num(r.balance) : '' }) : t('e_any')); hap('heavy'); }
+function packName(id) { if (id === 'land' || id === 'castle') return t('lpk_' + id); const p = S.packs.find((x) => x.id === id); return p ? (p.name[lang] || p.name.en) : id; }
+const prog = (st) => `<div class="prog">${[1, 2, 3].map((i) => `${i > 1 ? `<u class="${st >= i ? 'd' : ''}"></u>` : ''}<i class="${st > i ? 'd' : st === i ? 'a' : ''}" title="${t('st' + i)}">${st > i ? '✓' : i}</i>`).join('')}</div>`;
+function manualHtml(o) {
+  return `<p>${t('mant', { a: num(o.amount), c: o.cur })}</p>
+    <div class="row"><span><em>${t('addr')}</em>${esc(S.wallet)}</span><button class="cp" data-cp="${esc(S.wallet)}">${t('cpd')}</button></div>
+    <div class="row"><span><em>${t('cmt')}</em><b>${esc(o.comment || o.code)}</b></span><button class="cp" data-cp="${esc(o.comment || o.code)}">${t('cpd')}</button></div>
+    <div class="row"><span><em>${t('sum')}</em><b>${num(o.amount)} ${o.cur}</b></span><button class="cp" data-cp="${o.amount}">${t('cpd')}</button></div>`;
+}
+function payHead(o, st) { return `<button class="x" data-close>×</button><h3>${o.title ? t('lpayh', { n: esc(o.title) }) : t('pay', { n: esc(packName(o.pack)) })} · ${num(o.amount)} ${o.cur}</h3>${prog(st)}`; }
+function signSheet(o) { sheet(`${payHead(o, 2)}<div class="spin"></div><p>${t('sign')}</p>`); }
+function waitSheet(o, manual) {
+  sheet(`${payHead(o, manual ? 2 : 3)}${manual ? '' : `<div class="spin"></div><p>${t('wait')}</p>`}<p>${t(o.land ? 'lhold' : 'hold', { m: Math.max(1, Math.round((o.expires_at - Date.now()) / 60000)) })}</p>
+    ${manual ? manualHtml(o) + `<div class="spin" style="margin-top:12px"></div>` : `<button class="b alt" style="width:100%" id="toman">${t('manual')}</button>`}`);
+  const tm = $('#toman'); if (tm) tm.onclick = async () => {   // ручной перевод: без скидки NFT, счёт пересоздаётся
+    try { const r = o.land ? await api('land/order', { kind: o.land.kind, domain: o.land.domain, cur: o.cur }) : await api('order', { pack: o.pack, cur: o.cur }); if (r.ok) waitSheet(r.order, true); else err(r); } catch (e) { toast(t('e_any')); }
+  };
+  clearInterval(pollT);
+  pollT = setInterval(async () => {
+    try {
+      const r = await api('order/status', { id: o.id });
+      if (r.ok && r.order.status === 'paid') {
+        clearInterval(pollT); hap('ok'); confetti();
+        if (o.land) {   // земля или замок оплачены в GRAM / CROWN
+          const c = o.land.kind === 'castle';
+          sheet(`<div class="win"><div style="font-size:54px;line-height:1.2">${c ? '🏰' : '🌍'}</div><h3>${c ? t('lcastledone') : t('ldonec')}</h3><p>${esc(o.title || '')}</p><p>${c ? t('lcdonep') : t('ldonecp')}</p></div><div class="btns"><button class="b" data-close>${t('ok')}</button></div>`);
+          load().then(() => { if (LG.on) { lwinSet(); lcard(o.land.domain, 0); lreq(); } });
+          return;
+        }
+        sheet(`<div class="win">${crest(o.pack)}<h3>${t('done', { n: esc(packName(o.pack)) })}</h3><p>${t('donep')}</p></div><div class="btns"><button class="b" data-close>${t('ok')}</button><button class="b alt" id="toref">${t('inv2')}</button></div>`);
+        const tr = $('#toref'); if (tr) tr.onclick = () => { closeSheet(); setTimeout(() => { const b = $('#refbox'); b && b.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 300); };
+      } else if (r.ok && r.order.status === 'expired') { clearInterval(pollT); sheet(`<h3>${t('pay', { n: esc(packName(o.pack)) })}</h3><p>${t('expired')}</p><button class="b alt" style="width:100%" data-close>${t('close')}</button>`); }
+    } catch (e) {}
+  }, 4000);
+}
+async function refSheet() {
+  sheet(`<button class="x" data-close>×</button><h3>${t('list')}</h3><div class="spin"></div>`);
+  try {
+    const r = await api('refs');
+    const fmt = (ms) => (ms ? new Date(ms).toLocaleDateString(lang === 'ru' ? 'ru-RU' : 'en-US', { day: 'numeric', month: 'short' }) : '');
+    const rows = (r.list || []).map((x) => `<div class="rl"><span>${esc(x.name)}<small>${t('joined')} ${fmt(x.at)} · ${x.packs.length ? x.packs.map(packName).map(esc).join(', ') : t('nob')}</small></span>${x.reward ? `<b>+${num(x.reward)} CROWN</b>` : ''}</div>`).join('');
+    sheet(`<button class="x" data-close>×</button><h3>${t('list')}</h3>${rows || `<p>${t('nolist')}</p>`}`);
+  } catch (e) { toast(t('e_any')); }
+}
+let busy = false;
+async function buy(pack, cur, btn, land) {   // land = { kind, domain } — счёт на землю или замок
+  if (busy) return;
+  if (!initData) return toast(t('intg', { b: S.bot }));
+  busy = true; hap('medium'); if (btn) btn.disabled = true;
+  try {
+    const acc = tc ? await waitWallet() : null;
+    if (!acc) {   // без подключённого кошелька: счёт с реквизитами для ручного перевода
+      const r = land ? await api('land/order', { kind: land.kind, domain: land.domain, cur }) : await api('order', { pack, cur });
+      if (!r.ok) return err(r);
+      return waitSheet(r.order, true);
+    }
+    const r = land ? await api('land/order', { kind: land.kind, domain: land.domain, cur, wallet: acc.address, connect: true }) : await api('order', { pack, cur, wallet: acc.address, connect: true });
+    if (!r.ok) return err(r);
+    signSheet(r.order);
+    try { await tc.sendTransaction({ validUntil: r.tx.validUntil, messages: r.tx.messages }); }
+    catch (e) { toast(t('cancel')); return waitSheet(r.order, false); }
+    waitSheet(r.order, false);
+  } catch (e) { toast(t('e_any')); } finally { busy = false; if (btn) btn.disabled = false; }
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-buy]'); if (b) return buy(b.dataset.buy, b.dataset.c, b);
+  const sg = e.target.closest('[data-cur]'); if (sg) { CUR[sg.dataset.p] = sg.dataset.cur; hap('light'); return render(); }
+  const tb = e.target.closest('[data-tab]'); if (tb) { hap('light'); return goTo(+tb.dataset.tab, true); }
+  const pk = e.target.closest('.pk'); if (pk && +pk.dataset.i !== active) return goTo(+pk.dataset.i, true);
+  const c = e.target.closest('[data-cp]'); if (c) return copy(c.dataset.cp);
+  if (e.target.closest('[data-close]')) return closeSheet();
+  if (e.target.closest('#rcopy') || e.target.closest('#rl')) return copy(S.me.link, $('#rcopy'));
+  if (e.target.closest('#rs') || e.target.closest('#rlist')) return refSheet();
+  const tg = e.target.closest('[data-tg]'); if (tg) { try { tgw.openTelegramLink(tg.dataset.tg); } catch (x) { window.open(tg.dataset.tg, '_blank'); } return; }
+  if (e.target.id === 'rshare') { const u = 'https://t.me/share/url?url=' + encodeURIComponent(S.me.link) + '&text=' + encodeURIComponent(t('share_t')); try { tgw.openTelegramLink(u); } catch (x) { window.open(u, '_blank'); } return; }
+  if (e.target.id === 'lang') { lang = lang === 'ru' ? 'en' : 'ru'; try { localStorage.setItem('cl_lang', lang); } catch (x) {} try { tc.uiOptions = { language: lang }; } catch (x) {} render(); }
+});
+
+// ═══ Купить землю: планета Новых Земель с владениями (Олег 08.10). Картинки напечатаны с игры (lands-globe.png,
+// lands-ids.png, lands.json). Вид сверху, планету можно крутить пальцем, приближения нет. Покупка — заглушка.
+const LG = { on: false, ready: false, yaw: 0, pitch: 0, sel: -1, col: null, ids: null, J: null, view: null, R: 0, css: 0, crownPerTon: 225, dragging: false };
+const TON_PER_M = 0.5;   // 0,5 GRAM за 1 млн Gold (Олег 26.10)
+const lgram = (gold) => Math.round(gold / 1e6 * ((S && S.land && S.land.gramPerM) || TON_PER_M) * 100) / 100;
+const lcrown = (gold) => S && S.rate ? Math.ceil(lgram(gold) * S.rate) : Math.round(lgram(gold) * LG.crownPerTon);
+const lpays = (gold, attr) => S && S.land && S.land.cryptoOk ? `<p style="margin:10px 0 6px;font-size:12px;opacity:.8">${t('lpor')}</p><div class="btns" style="flex-direction:column"><button class="b alt" ${attr} data-cur="GRAM">${t('lpgram', { a: num(lgram(gold)) })}</button><button class="b alt" ${attr} data-cur="CROWN">${t('lpcrown', { a: num(lcrown(gold)) })}</button></div>` : '';
+const LCOL = { bor: '#3f8f4c', niva: '#d8b855', kryazh: '#a17a63', kagun: '#6a5184' };
+// Олег 26.10: занятые владения и время открытия — из /api/state (land)
+const ltaken = (id) => (S && S.land && S.land.taken && S.land.taken[id]) || null;
+const lfmt = (ms) => new Date(ms).toLocaleString(lang === 'ru' ? 'ru-RU' : 'en-GB', { timeZone: 'Europe/Moscow', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+const lhm = (ms) => new Date(ms).toLocaleTimeString(lang === 'ru' ? 'ru-RU' : 'en-GB', { timeZone: 'Europe/Moscow', hour: '2-digit', minute: '2-digit' });
+const lnm = (d) => { const tk = ltaken(d.id); return (tk && tk.castle ? '🏰 ' : '') + ((tk && tk.title) || d.name); };
+function lbtn(d) {
+  const tk = ltaken(d.id), M = S && S.land && S.land.mine;
+  if (tk && tk.me) {
+    let h = `<p style="color:#86dba8;font-weight:700">✅ ${t('lmine2')}</p>`;
+    if (M && M.king && M.domain === d.id) {
+      h += M.castle ? `<p>${t('lcastlehave')}</p>` : M.castlePending ? `<p>${t('lcastlewait')}</p>` : `<button class="buy" data-lcastle>${t('lcastle')} · ${lbig(S.land.castlePrice)} G</button>`;
+      h += M.namePending ? `<p style="font-size:12px;opacity:.8">⏳ ${t('lrenpend', { n: esc(M.namePending) })}</p>` : M.renameAt > Date.now() ? `<p style="font-size:12px;opacity:.8">${t('lrennext', { d: lfmt(M.renameAt) })}</p>` : `<button class="buy" data-lren style="margin-top:6px">${t('lren')}</button>`;
+    }
+    return h;
+  }
+  if (tk) return `<p>🔒 ${t('ltaken2', { n: tk.n ? ': ' + esc(tk.n) : '' })}</p>`;
+  return `<button class="buy" data-lbuy="${d.id}">${t('lbuy')}</button>`;
+}
+function lwhen() {
+  const L = S && S.land; if (!L) return '';
+  const Q = L.queue || {}, me = Q.me, line = (s) => `<span class="me">${s}</span>`;
+  if (L.kingAt && Date.now() < L.kingAt) return line('⏳ ' + (Q.n ? t('lqpre', { d: lfmt(L.kingAt), m: Q.turnMin }) + (me ? ' ' + t('lqme', { p: me.pos, n: Q.n }) : '') : t('lkat', { d: lfmt(L.kingAt) })));
+  if (me && me.st === 'now') return line('✅ ' + t('lqnow', { t: lhm(me.until) }));
+  if (L.can) return line('✅ ' + (me && me.st === 'missed' ? t('lqmiss') : t('lcan')));
+  let h = Q.cur ? line('⏳ ' + t('lqcur', { p: Q.cur.pos, n: Q.n, c: esc(Q.cur.name), t: lhm(Q.cur.until) })) : '';
+  if (me && me.st === 'wait' && me.eta) h += line('👑 ' + t('lqwait', { p: me.pos, n: Q.n, d: lhm(me.eta) }));
+  return h;
+}
+function lwinSet() {
+  const own = (id) => !!(S && S.packs && S.packs.some((p) => p.id === id && p.owned));
+  $('#lwin').innerHTML = t('lwin') + (own('king') ? `<span class="me">👑 ${t('lwk')}</span>` : own('founder') ? `<span class="me">⭐ ${t('lwf')}</span>` : '') + lwhen();
+}
+// пока открыта планета, очередь и занятые владения обновляются сами
+setInterval(() => { if (LG.on && !document.hidden) load().then(() => { if (LG.on) { lwinSet(); lreq(); } }); }, 20000);
+function lbig(n) { return n >= 1e9 ? num(n / 1e9) + t('bn') : n >= 1e6 ? num(n / 1e6) + t('mn') : num(n); }
+async function lload() {
+  if (LG.ready) return true;
+  const img = (s) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = s; });
+  try {
+    const [a, b, j] = await Promise.all([img('lands-globe-relief.jpg?v=1'), img('lands-ids-2k.png?v=1'), fetch('lands.json?v=2').then((r) => r.json())]);
+    const px = (im) => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0); return x.getImageData(0, 0, im.width, im.height).data; };
+    LG.col = px(a); LG.ids = px(b); LG.J = j; LG.W = a.width; LG.H = a.height;
+    // смотрим на середину трёх материков людей
+    let x = 0, y = 0, z = 0; for (const k of ['bor', 'niva', 'kryazh']) { const c = j.centers[k]; if (c) { x += c[0]; y += c[1]; z += c[2]; } }
+    const l = Math.hypot(x, y, z) || 1; x /= l; y /= l; z /= l;
+    LG.pitch = Math.asin(y); LG.yaw = Math.atan2(x, z);
+    LG.ready = true;
+  } catch (e) { toast(t('e_any')); return false; }
+  fetch('https://api.dexscreener.com/latest/dex/tokens/' + (S && S.jetton || 'EQAU00W6spteZHUV6UijgGkUXLT1ZP6E5NcDCYiUsGjtLzBs')).then((r) => r.json()).then((d) => {
+    const p = (d.pairs || []).sort((a, b) => ((b.liquidity || {}).usd || 0) - ((a.liquidity || {}).usd || 0))[0];
+    const v = p ? Number(p.priceNative) : 0; if (v > 0) LG.crownPerTon = 1 / v;
+  }).catch(() => {});
+  return true;
+}
+// точка экрана в пространстве взгляда → направление на шаре (y — вверх, z — к зрителю)
+function toWorld(vx, vy, vz) {
+  const cp = Math.cos(LG.pitch), sp = Math.sin(LG.pitch), cy = Math.cos(LG.yaw), sy = Math.sin(LG.yaw);
+  const y1 = vy * cp + vz * sp, z1 = -vy * sp + vz * cp;          // наклон
+  return [vx * cy + z1 * sy, y1, -vx * sy + z1 * cy];              // поворот
+}
+function toView(x, y, z) {
+  const cp = Math.cos(LG.pitch), sp = Math.sin(LG.pitch), cy = Math.cos(LG.yaw), sy = Math.sin(LG.yaw);
+  const vx = x * cy - z * sy, z1 = x * sy + z * cy;
+  return [vx, y * cp - z1 * sp, y * sp + z1 * cp];
+}
+function lsample(w) {
+  const lon = Math.atan2(w[2], w[0]), lat = Math.asin(Math.max(-1, Math.min(1, w[1])));
+  const u = Math.min(LG.W - 1, Math.max(0, Math.floor((lon + Math.PI) / (2 * Math.PI) * LG.W))), v = Math.min(LG.H - 1, Math.max(0, Math.floor((Math.PI / 2 - lat) / Math.PI * LG.H)));
+  return (v * LG.W + u) * 4;
+}
+function lsize() {
+  // Владелец 08.10: планета не должна залезать под верхнюю плашку. Ставим её по центру свободного места
+  // между плашкой «когда можно купить» и легендой материков внизу и подгоняем размер под это место.
+  const top = Math.max(60, $('#lwin').getBoundingClientRect().bottom) + 14, lg = $('#lleg').getBoundingClientRect();
+  const bot = (lg.height ? lg.top : innerHeight - 40) - 14, room = Math.max(160, bot - top);
+  const css = Math.round(Math.min(innerWidth - 24, room, 480));
+  const R = Math.min(420, Math.round(css * Math.min(devicePixelRatio || 1, 1.5)));
+  const g = $('#globe'), lb = $('#glab'), w = $('#gwrap');
+  w.style.width = w.style.height = css + 'px';
+  w.style.top = Math.round(top + room / 2) + 'px';
+  g.width = g.height = R; lb.width = lb.height = Math.round(css * Math.min(devicePixelRatio || 1, 2));
+  const gs = $('#gsel'); gs.width = gs.height = R; LG.pid = new Uint8Array(R * R); LG.simg = gs.getContext('2d').createImageData(R, R);
+  LG.R = R; LG.css = css;
+  const v = new Float32Array(R * R * 3).fill(NaN);   // запечённые лучи диска: дальше только поворот
+  for (let y = 0; y < R; y++) for (let x = 0; x < R; x++) {
+    const nx = (x + 0.5) / R * 2 - 1, ny = 1 - (y + 0.5) / R * 2, rr = nx * nx + ny * ny;
+    if (rr <= 1) { const k = (y * R + x) * 3; v[k] = nx; v[k + 1] = ny; v[k + 2] = Math.sqrt(1 - rr); }
+  }
+  LG.view = v; LG.img = g.getContext('2d').createImageData(R, R);
+}
+function lrender() {
+  if (!LG.on || !LG.ready) return;
+  const R = LG.R, v = LG.view, d = LG.img.data, C = LG.col, I = LG.ids, sel = LG.sel + 1, hov = (LG.hov || 0), P = LG.pid;
+  // Свет слева сверху даёт объём, к краю диска добавляется голубая дымка атмосферы.
+  const Lx = -0.42, Ly = 0.52, Lz = 0.74;
+  for (let k = 0, p = 0; k < R * R; k++, p += 4) {
+    const vx = v[k * 3];
+    if (vx !== vx) { d[p + 3] = 0; P[k] = 0; continue; }
+    const vy = v[k * 3 + 1], vz = v[k * 3 + 2], s = lsample(toWorld(vx, vy, vz));
+    const dif = Math.max(0, vx * Lx + vy * Ly + vz * Lz), sh = 0.4 + 0.72 * dif;
+    const rim = Math.pow(1 - vz, 2.4) * 0.6;
+    let r = C[s], g = C[s + 1], b = C[s + 2];
+    const id = I[s]; P[k] = id;
+    if (hov && id === hov && id !== sel) { r += (255 - r) * 0.16; g += (245 - g) * 0.16; b += (210 - b) * 0.16; }
+    r = Math.min(255, r * sh); g = Math.min(255, g * sh); b = Math.min(255, b * sh);
+    d[p] = r + (96 - r) * rim; d[p + 1] = g + (160 - g) * rim; d[p + 2] = b + (255 - b) * rim; d[p + 3] = 255;
+  }
+  $('#globe').getContext('2d').putImageData(LG.img, 0, 0);
+  // Выбранное владение: отдельный слой, который пульсирует и светится средствами CSS (перерисовка планеты для этого не нужна).
+  const sd = LG.simg.data, sx = $('#gsel').getContext('2d');
+  if (sel) {
+    for (let k = 0, p = 0; k < R * R; k++, p += 4) {
+      if (P[k] !== sel) { sd[p + 3] = 0; continue; }
+      const x0 = k % R, edge = (x0 > 0 && P[k - 1] !== sel) || (x0 < R - 1 && P[k + 1] !== sel) || (k >= R && P[k - R] !== sel) || (k < R * R - R && P[k + R] !== sel)
+        || (x0 > 1 && P[k - 2] !== sel) || (x0 < R - 2 && P[k + 2] !== sel) || (k >= 2 * R && P[k - 2 * R] !== sel) || (k < R * R - 2 * R && P[k + 2 * R] !== sel);
+      sd[p] = 255; sd[p + 1] = edge ? 244 : 216; sd[p + 2] = edge ? 180 : 110; sd[p + 3] = edge ? 255 : 112;
+    }
+    sx.putImageData(LG.simg, 0, 0); LG.selDrawn = true;
+  } else if (LG.selDrawn) { sx.clearRect(0, 0, R, R); LG.selDrawn = false; }
+  // подписи: материки крупно, владения — название и цена
+  const lb = $('#glab'), x = lb.getContext('2d'), S2 = lb.width, k = S2 / LG.css;
+  x.clearRect(0, 0, S2, S2); x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round';
+  const put = (txt, px, py, font, fill, a) => { x.globalAlpha = a; x.font = font; x.lineWidth = 3 * k; x.strokeStyle = 'rgba(20,12,4,.85)'; x.strokeText(txt, px, py); x.fillStyle = fill; x.fillText(txt, px, py); x.globalAlpha = 1; };
+  const at = (c) => { const p = toView(c[0], c[1], c[2]); return { x: (p[0] + 1) / 2 * S2, y: (1 - p[1]) / 2 * S2, z: p[2] }; };
+  for (const dm of LG.J.domains) {
+    const p = at(dm.c); if (p.z < 0.3) continue;
+    const a = Math.min(1, (p.z - 0.3) / 0.25), on = dm.id === LG.sel;
+    put((dm.dep ? '👑 ' : '') + lnm(dm), p.x, p.y - 6 * k, `italic 700 ${Math.round(10.5 * k)}px Georgia,serif`, on ? '#fff3c4' : dm.dep ? '#ffe9a8' : '#fbf1d8', a);
+    if (!dm.dep) { const tk = ltaken(dm.id); put(tk ? (tk.me ? '✅ ' + t('lmine') : '🔒 ' + t('ltaken')) : lbig(dm.price) + ' G', p.x, p.y + 7 * k, `700 ${Math.round(9 * k)}px system-ui,sans-serif`, tk ? (tk.me ? '#86dba8' : '#c9b9a0') : '#f1d27f', a); }
+  }
+  for (const key of ['bor', 'niva', 'kryazh', 'kagun']) {
+    const c = LG.J.centers[key]; if (!c) continue;
+    const p = at(c); if (p.z < 0.2) continue;
+    put(t('r_' + key).toUpperCase(), p.x, p.y - 26 * k, `700 ${Math.round(14 * k)}px Georgia,serif`, key === 'kagun' ? '#e6d2ff' : '#fff6dc', Math.min(1, (p.z - 0.2) / 0.3));
+  }
+}
+let lraf = 0; function lreq() { if (!lraf) lraf = requestAnimationFrame(() => { lraf = 0; lrender(); }); }
+function lcard(id, region) {
+  const c = $('#lcard'); LG.sel = id; lreq();
+  if (id >= 0 && LG.J) { const dm = LG.J.domains.find((x) => x.id === id); if (dm && dm.c) lfly(Math.atan2(dm.c[0], dm.c[2]), Math.asin(Math.max(-1, Math.min(1, dm.c[1]))) * 0.85, 520); }
+  if (id < 0 && region !== 4) { c.classList.remove('on'); return; }
+  let h;
+  if (id < 0) h = `<h3>☠ ${t('r_kagun')}</h3><p>${t('lkagun')}</p>`;
+  else {
+    const d = LG.J.domains.find((x) => x.id === id); if (!d) return;
+    const sub = `${t('r_' + d.region)} · ${d.dep ? '' : t('lt' + d.tier) + ' · '}${t('lyards', { n: d.n })}${d.coast ? ' · ' + t('lsea') : ''}`;
+    if (d.dep) h = `<h3>👑 ${esc(d.name)}</h3><p>${sub}</p><p>${t('lroyal')}</p>`;
+    else {
+      const ton = lgram(d.price), cr = lcrown(d.price);
+      h = `<h3>${esc(lnm(d))}</h3><p>${sub}</p><div class="lprice"><b>${lbig(d.price)} Gold</b><span>${num(ton)} GRAM</span><span>≈ ${num(cr)} CROWN</span></div>
+        ${lbtn(d)}`;
+    }
+  }
+  c.innerHTML = `<button class="x" data-lx>×</button>${h}`;
+  c.classList.remove('on'); void c.offsetWidth; c.classList.add('on');
+}
+async function openLands() {
+  $('#lt').textContent = t('lt'); $('#lhint').textContent = t('lhint');
+  $('#lleg').innerHTML = Object.keys(LCOL).map((k) => `<span><i style="background:${LCOL[k]}"></i>${t('r_' + k)} · ${t('s_' + k)}</span>`).join('');
+  const own = (id) => !!(S && S.packs && S.packs.some((p) => p.id === id && p.owned));
+  lwinSet();
+  $('#lands').classList.add('on'); LG.on = true;
+  if (!(await lload())) return;
+  lsize();
+  // вступление: планета доворачивается к материкам людей
+  if (!LG.homeYaw && LG.homeYaw !== 0) { LG.homeYaw = LG.yaw; LG.homePitch = LG.pitch; }
+  if (calm) lrender(); else { LG.yaw = LG.homeYaw - 1.1; LG.pitch = LG.homePitch + 0.25; lfly(LG.homeYaw, LG.homePitch, 1100); }
+}
+function closeLands() { $('#lands').classList.remove('on'); LG.on = false; LG.sel = -1; $('#lcard').classList.remove('on'); }
+// Плавные движения планеты: доворот к владению, вступительный поворот, инерция после броска пальцем.
+let lanimId = 0;
+function lstop() { if (lanimId) { cancelAnimationFrame(lanimId); lanimId = 0; } }
+function lfly(yaw, pitch, ms) {
+  lstop();
+  const y0 = LG.yaw, p0 = LG.pitch, t0 = performance.now();
+  let dy = yaw - y0; dy = Math.atan2(Math.sin(dy), Math.cos(dy));          // кратчайшей дугой
+  const dp = Math.max(-1.3, Math.min(1.3, pitch)) - p0;
+  const step = (now) => {
+    const k = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - k, 3);
+    LG.yaw = y0 + dy * e; LG.pitch = p0 + dp * e; lrender();
+    lanimId = k < 1 && LG.on ? requestAnimationFrame(step) : 0;
+  };
+  lanimId = requestAnimationFrame(step);
+}
+function lspin(vx, vy) {
+  lstop();
+  const step = () => {
+    vx *= 0.93; vy *= 0.93;
+    LG.yaw -= vx; LG.pitch = Math.max(-1.3, Math.min(1.3, LG.pitch + vy)); lrender();
+    lanimId = (Math.abs(vx) + Math.abs(vy) > 0.0012) && LG.on ? requestAnimationFrame(step) : 0;
+  };
+  lanimId = requestAnimationFrame(step);
+}
+(function lInput() {
+  const g = $('#gwrap'); let px = 0, py = 0, moved = 0, down = false, vx = 0, vy = 0, lastT = 0;
+  const pick = (e) => {
+    const r = g.getBoundingClientRect(), nx = (e.clientX - r.left) / r.width * 2 - 1, ny = 1 - (e.clientY - r.top) / r.height * 2, rr = nx * nx + ny * ny;
+    if (rr > 1) return null;
+    const s = lsample(toWorld(nx, ny, Math.sqrt(1 - rr)));
+    return [LG.ids[s], LG.ids[s + 1]];
+  };
+  g.addEventListener('pointerdown', (e) => { lstop(); down = true; moved = 0; vx = vy = 0; px = e.clientX; py = e.clientY; lastT = performance.now(); try { g.setPointerCapture(e.pointerId); } catch (x) {} });
+  g.addEventListener('pointermove', (e) => {
+    if (!down) {
+      // мышь над планетой: владение под курсором слегка подсвечивается
+      if (e.pointerType === 'mouse' && LG.ready) { const h = pick(e), id = h ? h[0] : 0; if (id !== (LG.hov || 0)) { LG.hov = id; g.style.cursor = id ? 'pointer' : 'grab'; lreq(); } }
+      return;
+    }
+    const dx = e.clientX - px, dy = e.clientY - py; px = e.clientX; py = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
+    const k = 2.6 / LG.css, now = performance.now(), dt = Math.max(8, now - lastT); lastT = now;
+    LG.yaw -= dx * k; LG.pitch = Math.max(-1.3, Math.min(1.3, LG.pitch + dy * k)); lreq();
+    vx = dx * k * 16 / dt; vy = dy * k * 16 / dt;
+  });
+  g.addEventListener('pointerup', (e) => {
+    down = false;
+    if (moved > 6 || !LG.ready) { if (performance.now() - lastT < 80 && Math.abs(vx) + Math.abs(vy) > 0.004) lspin(vx, vy); return; }
+    const h = pick(e);
+    if (!h) return lcard(-1, 0);
+    lcard(h[0] - 1, h[1]); hap('light');
+  });
+  g.addEventListener('pointercancel', () => { down = false; });
+  g.addEventListener('pointerleave', () => { if (LG.hov) { LG.hov = 0; lreq(); } });
+  addEventListener('resize', () => { if (LG.on && LG.ready) { lsize(); lrender(); } });
+})();
+document.addEventListener('click', (e) => {
+  if (e.target.closest('#landbtn')) return openLands();
+  if (e.target.closest('#lclose')) return closeLands();
+  if (e.target.closest('[data-lx]')) return lcard(-1, 0);
+  const lp = e.target.closest('[data-lpay],[data-cpay]');
+  if (lp) {   // оплата земли / замка в GRAM или CROWN — тот же путь, что у паков
+    const isC = lp.hasAttribute('data-cpay'), L = S && S.land;
+    buy(isC ? 'castle' : 'land', lp.dataset.cur, lp, isC ? { kind: 'castle', domain: L && L.mine ? L.mine.domain : -1 } : { kind: 'land', domain: +lp.dataset.lpay });
+    return;
+  }
+  if (e.target.closest('[data-lcastle]')) {
+    const L = S && S.land; if (!L || !L.mine) return;
+    api('land/gold').then((g) => { const x = $('#lgold'); if (x) x.textContent = g && g.ok ? (g.exists ? t('lgold', { g: num(g.gold) }) : t('lnoacc')) : ''; }).catch(() => {});
+    sheet(`<button class="x" data-close>×</button><h3>${t('lcastleq')}</h3><p>${t('lcastlep', { g: lbig(L.castlePrice) })}</p><div class="lprice"><b>${lbig(L.castlePrice)} Gold</b><span>${num(lgram(L.castlePrice))} GRAM</span><span>≈ ${num(lcrown(L.castlePrice))} CROWN</span></div>
+      <p id="lgold" style="margin:8px 0;color:#d8d3c2;font-size:13px">${t('lgoldw')}</p><div class="btns"><button class="b" id="lcok">${t('lpgold')}</button><button class="b alt" data-close>${t('lcancel')}</button></div>${lpays(L.castlePrice, 'data-cpay')}`);
+    return;
+  }
+  if (e.target.closest('[data-lren]')) {
+    const L = S && S.land; if (!L || !L.mine) return;
+    const d = LG.J.domains.find((x) => x.id === L.mine.domain);
+    sheet(`<button class="x" data-close>×</button><h3>${t('lrenq')}</h3><p>${t('lrenp')}</p>
+      <input id="lrname" maxlength="24" value="${esc(d ? lnm(d).replace(/^🏰 /, '') : '')}" style="width:100%;box-sizing:border-box;margin:8px 0;padding:10px;border-radius:10px;border:1px solid rgba(233,196,106,.5);background:rgba(10,14,30,.6);color:#fbf1d8;font-size:16px">
+      <div class="btns"><button class="b" id="lrok">${t('lrensave')}</button><button class="b alt" data-close>${t('lcancel')}</button></div>`);
+    return;
+  }
+  if (e.target.id === 'lcok' || e.target.id === 'lrok') {
+    const b2 = e.target; if (b2.disabled) return; b2.disabled = true;
+    const ren = b2.id === 'lrok';
+    (async () => {
+      try {
+        const r = ren ? await api('land/rename', { name: ($('#lrname') || {}).value || '' }) : await api('land/castle', {});
+        if (r.ok) { $('#sheet').classList.remove('on'); await load(); toast(t(ren ? (r.pending ? 'lrenmod' : 'lrendone') : 'lcastledone')); if (!ren) confetti(); hap('ok'); lcard(S.land.mine ? S.land.mine.domain : LG.sel, 0); lreq(); }
+        else { err({ error: r.error, balance: r.have }); await load(); lreq(); }
+      } catch (x) { toast(t('e_any')); } finally { b2.disabled = false; }
+    })();
+    return;
+  }
+  const b = e.target.closest('[data-lbuy]');
+  if (b) {
+    const d = LG.J.domains.find((x) => x.id === +b.dataset.lbuy); if (!d) return;
+    if (!initData) return toast(t('intg', { b: S.bot }));
+    if (S && S.land && !S.land.can) { const k = 'e_' + (S.land.why || 'land_wait'); return toast(T.en[k] ? t(k) : t('e_land_wait')); }
+    const ton = d.price / 1e6 * TON_PER_M;
+    api('land/gold').then((g) => { const e = $('#lgold'); if (e) e.textContent = g && g.ok ? (g.exists ? t('lgold', { g: num(g.gold) }) : t('lnoacc')) : ''; }).catch(() => {});
+    sheet(`<button class="x" data-close>×</button><h3>${t('lq', { n: esc(d.name) })}</h3><div class="lprice"><b>${lbig(d.price)} Gold</b><span>${num(lgram(d.price))} GRAM</span><span>≈ ${num(lcrown(d.price))} CROWN</span></div>
+      <p id="lgold" style="margin:8px 0;color:#d8d3c2;font-size:13px">${t('lgoldw')}</p><div class="btns"><button class="b" id="lok" data-dom="${d.id}">${t('lpgold')}</button><button class="b alt" data-close>${t('lcancel')}</button></div>${lpays(d.price, `data-lpay="${d.id}"`)}`);
+    return;
+  }
+  if (e.target.id === 'lok') {
+    const b2 = e.target; if (b2.disabled) return; b2.disabled = true;
+    (async () => {
+      try {
+        const r = await api('land/buy', { domain: +b2.dataset.dom });
+        if (r.ok) { $('#sheet').classList.remove('on'); await load(); toast(t('ldone')); confetti(); hap('ok'); lcard(r.domain, 0); }
+        else { err({ error: r.error, balance: r.have }); await load(); lreq(); }
+      } catch (x) { toast(t('e_any')); } finally { b2.disabled = false; }
+    })();
+  }
+});
+
+
+// ── золотая пыль и салют ──
+const fx = $('#fx'), g = fx.getContext('2d'); let W = 0, H = 0, dust = [], conf = [];
+const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function size() { const r = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; fx.width = W * r; fx.height = H * r; g.setTransform(r, 0, 0, r, 0, 0); }
+size(); addEventListener('resize', size);
+if (!calm) for (let i = 0; i < 34; i++) dust.push({ x: Math.random(), y: Math.random(), r: .6 + Math.random() * 1.6, v: .00002 + Math.random() * .00005, p: Math.random() * 6.28, d: (Math.random() - .5) * .00002 });
+function confetti() {
+  if (calm) return;
+  const cols = ['#f7e2a0', '#e9c46a', '#fff', '#74d6a0', '#be9cf5'];
+  for (let i = 0; i < 110; i++) { const a = -Math.PI / 2 + (Math.random() - .5) * 1.9, sp = 5 + Math.random() * 9; conf.push({ x: W / 2, y: H * .62, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 3 + Math.random() * 4, c: cols[i % cols.length], life: 1, rot: Math.random() * 6 }); }
+}
+let tprev = 0;
+function frame(ts) {
+  requestAnimationFrame(frame);
+  if (document.hidden) return; const dt = Math.min(50, ts - tprev || 16); tprev = ts;
+  g.clearRect(0, 0, W, H);
+  for (const p of dust) {
+    p.y -= p.v * dt; p.x += p.d * dt; p.p += dt * .002; if (p.y < -.03) { p.y = 1.03; p.x = Math.random(); }
+    g.globalAlpha = .12 + .3 * (0.5 + 0.5 * Math.sin(p.p)); g.fillStyle = '#f7e2a0'; g.beginPath(); g.arc(p.x * W, p.y * H, p.r, 0, 6.28); g.fill();
+  }
+  conf = conf.filter((c) => c.life > 0);
+  for (const c of conf) {
+    c.vy += .28; c.vx *= .99; c.x += c.vx; c.y += c.vy; c.rot += .2; c.life -= .008;
+    g.globalAlpha = Math.max(0, c.life); g.fillStyle = c.c; g.save(); g.translate(c.x, c.y); g.rotate(c.rot); g.fillRect(-c.r / 2, -c.r / 2, c.r, c.r * 1.6); g.restore();
+  }
+  g.globalAlpha = 1;
+}
+requestAnimationFrame(frame);
+
+load().then(checkNft); setInterval(() => { if (!$('#sheet').classList.contains('on')) load(); }, 20000);
+</script>
+<script src="consent18.js" defer></script>
+</body>
+</html>

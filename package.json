@@ -1,0 +1,17 @@
+{
+  "name": "crownlands",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "@ton/core": "^0.63.1",
+    "@ton/ton": "^16.3.0",
+    "better-sqlite3": "^12.11.1"
+  }
+}
