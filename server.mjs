@@ -610,6 +610,9 @@ async function sendStartArt(chatId, art, caption, replyMarkup) {
   } catch (e) { log('start-art:', e.message); }
   return false;
 }
+// TG-LINKS 29.12 (Олег): канал и чат под картинкой /start
+const TG_LINKS = {"ru":["Канал","Чат"],"uk":["Канал","Чат"],"en":["Channel","Chat"],"es":["Canal","Chat"],"pt":["Canal","Chat"],"de":["Kanal","Chat"],"tr":["Kanal","Sohbet"],"id":["Kanal","Obrolan"],"vi":["Kênh","Trò chuyện"],"zh":["频道","聊天"],"ja":["チャンネル","チャット"],"ko":["채널","채팅"],"hi":["चैनल","चैट"],"ar":["القناة","الدردشة"]};
+const tgLinks = (l) => { const x = TG_LINKS[l] || TG_LINKS.en; return [{ text: '📢 ' + x[0], url: 'https://t.me/hificrownville' }, { text: '💬 ' + x[1], url: 'https://t.me/chathificrownville' }]; };
 // START-ART-14 04.12 (Олег): приветствие /start на 14 языках. be/kk и без кода — ru, прочие — en.
 // [название, текст, главная кнопка (как на картинке)]
 const START_TEXT = {
@@ -680,7 +683,7 @@ async function onUpdate(up) {
   if (text.startsWith('/start')) {   // START-ART-14: 14 языков только на /start, прочие сообщения как были
     const sl = startLang(u.lang), [title, body, play] = START_TEXT[sl];
     const scap = `👑 <b>${title}</b>\n\n${body}`;
-    const skb = { inline_keyboard: [[{ text: '▶️ ' + play, web_app: { url: WORLD_URL } }]] };
+    const skb = { inline_keyboard: [[{ text: '▶️ ' + play, web_app: { url: WORLD_URL } }], tgLinks(sl)] };
     if (await sendStartArt(u.id, sl === 'ru' || sl === 'uk' ? 'ru' : 'en', scap, skb)) return;   // START-ART: две картинки
     return tg('sendMessage', { chat_id: u.id, text: scap, parse_mode: 'HTML', reply_markup: skb });
   }
